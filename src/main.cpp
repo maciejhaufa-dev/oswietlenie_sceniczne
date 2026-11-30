@@ -18,7 +18,7 @@
 #include <SPIFFS.h>
 #define DEFINIUJ_SCENY // Mówimy Sceny.h, że to tu ma stworzyć tablicę
 #include "DMX.h"
-#include "Spektakl.h" // Wybór spektaklu + silnik scen (pod spodem Sceny.h)
+#include "Sceny.h" // Teraz dołączamy Sceny.h, które samo dołączy Lampy.h
 #elif defined(SLAVE_NODE)
 #include "DMX.h"
 #include "esp_private/wifi.h"
@@ -211,7 +211,7 @@ void executeScene(uint8_t id) {
     // Ustawienie nowej sceny
     currentScene = id;
     sceneStep = 0;      
-    lastSceneTime = millis();  // NIE 0 — inaczej pierwszy krok z opóźnieniem rusza natychmiast
+    lastSceneTime = 0;  
     
     Serial.printf("\n▶ Ustawiono scenę %d\n", id);
 }
