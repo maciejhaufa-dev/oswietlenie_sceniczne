@@ -33,3 +33,4 @@ nagrania/*
 # --- lokalne testy silnika (artefakty) ---
 .sint/test_silnik
 .sint/inc/
+/test_silnik
