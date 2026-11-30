@@ -1,0 +1,40 @@
+{
+  "_komentarz": "Opis układu lamp dla spektaklu. Uzupełnij po imporcie kodu zgodnie z realnymi wyjściami.",
+  "spektakl": "NAZWA",
+  "slave_lewy": {
+    "onoff": [
+      { "wyjscie": 1, "lampa": "TODO" },
+      { "wyjscie": 2, "lampa": "TODO" },
+      { "wyjscie": 3, "lampa": "TODO" },
+      { "wyjscie": 4, "lampa": "TODO" }
+    ],
+    "dim": [
+      { "wyjscie": 1, "lampa": "TODO" },
+      { "wyjscie": 2, "lampa": "TODO" },
+      { "wyjscie": 3, "lampa": "TODO" },
+      { "wyjscie": 4, "lampa": "TODO" }
+    ],
+    "dmx": {
+      "adres_startowy": null,
+      "kanaly": []
+    }
+  },
+  "slave_prawy": {
+    "onoff": [
+      { "wyjscie": 1, "lampa": "TODO" },
+      { "wyjscie": 2, "lampa": "TODO" },
+      { "wyjscie": 3, "lampa": "TODO" },
+      { "wyjscie": 4, "lampa": "TODO" }
+    ],
+    "dim": [
+      { "wyjscie": 1, "lampa": "TODO" },
+      { "wyjscie": 2, "lampa": "TODO" },
+      { "wyjscie": 3, "lampa": "TODO" },
+      { "wyjscie": 4, "lampa": "TODO" }
+    ],
+    "dmx": {
+      "adres_startowy": null,
+      "kanaly": []
+    }
+  }
+}

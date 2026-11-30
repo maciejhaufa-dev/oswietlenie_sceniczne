@@ -1,0 +1,31 @@
+# --- PlatformIO ---
+.pio/
+.pioenvs/
+.piolibdeps/
+.pio/build/
+*.bin
+*.elf
+*.map
+
+# --- IDE / system ---
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Nagrania i duże pliki (audio/wideo trzymamy poza gitem) ---
+nagrania/*
+!nagrania/.gitkeep
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.mp4
+*.mov
+
+# --- Logi i dumpy ---
+*.log
+*.csv
+*.pcap
