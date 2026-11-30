@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konsola Operatorska</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container" class="container mode-playlist">
+        
+        <!-- ========================================= -->
+        <!-- SEKCJA GÓRNA (DASHBOARD) -->
+        <!-- ========================================= -->
+        <div class="dashboard-top">
+            
+            <!-- 1. LEWY PANEL (PANIC & SKIP) -->
+            <div class="dash-left">
+                <button id="btn-blackout" onclick="sendScene(0)">WYGAŚ<br>WSZYSTKO</button>
+                <button id="btn-skip" onclick="skipStep()">POMIŃ</button>
+            </div>
+
+            <!-- 2. ŚRODKOWY PANEL (STATUS & INFO) -->
+            <div class="dash-center">
+                <div class="tech-panel">
+                    <button id="btn-reset-master" onclick="resetMaster()">RESET MASTER</button>
+                    <div class="slaves-row">
+                        <div class="slave-unit">
+                            <div class="slave-info">LEWY: <span id="left-quality">0%</span></div>
+                            <div class="slave-status" id="left-status">BRAK</div>
+                            <button id="left-reset-btn" onclick="resetSlave('left')">RESET</button>
+                            <div id="left-led" class="led"></div>
+                        </div>
+                        <div class="slave-unit">
+                            <div class="slave-info">PRAWY: <span id="right-quality">0%</span></div>
+                            <div class="slave-status" id="right-status">BRAK</div>
+                            <button id="right-reset-btn" onclick="resetSlave('right')">RESET</button>
+                            <div id="right-led" class="led"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-strip">
+                    <div id="current-sequence-info">WYGASZONE</div>
+                    <div id="progress-text">KROK: 0</div>
+                </div>
+            </div>
+
+            <!-- 3. PRAWY PANEL (NOWY AUDIO PLAYER) -->
+            <div class="dash-right player-container">
+                
+                <div class="audio-header-row">
+                    <div id="main-clock">00:00:00</div>
+                    
+                    <div class="audio-controls-top">
+                        <button id="btn-play-pause" onclick="togglePlay()" class="play-btn">▶ PLAY</button>
+                        <button id="btn-stop" onclick="stopAudio()" class="stop-btn">⏹ STOP</button>
+                        
+                        <div class="seek-input-row">
+                            <span>Przesuń do:</span>
+                            <input type="text" id="seek-time-input" placeholder="MM:SS">
+                            <button onclick="seekToInput()">>></button>
+                        </div>
+                        
+                        <button id="btn-mixer-config" title="Konfiguracja miksera" onclick="openMixerConfig()" class="icon-btn" style="color:#e74c3c; margin-left:10px;">⚙️</button>
+                    </div>
+                </div>
+
+                <!-- Suwak Audio Główny -->
+                <div class="slider-wrapper">
+                    <input type="range" id="audio-seek-bar" value="0" min="0" step="0.1">
+                </div>
+
+                <!-- ŚCIEŻKA 1: AKTORZY -->
+                <div class="track-slot">
+                    <label for="audio-input-0" class="icon-btn" title="Dodaj plik Dialogów">➕</label>
+                    <input type="file" id="audio-input-0" accept="audio/*" onchange="loadTrackFile(0, this)">
+                    <span id="track-name-0" class="track-name">Dialogi (nazwa pliku)</span>
+                    
+                    <select id="track-ch-0" class="channel-select" onchange="updateTrackChannel(0, this.value)">
+                        <script>for(let i=1; i<=32; i++) document.write(`<option value="${i}">CH${i}</option>`);</script>
+                    </select>
+                    
+                    <span style="color:#aaa; font-size:0.8em; margin-left:15px;">Głośność</span>
+                    <input type="range" id="vol-0" class="vol-slider" min="0" max="100" value="100" oninput="updateVolume(0, this.value)">
+                    <span id="vol-txt-0" class="vol-text">100%</span>
+                    
+                    <button id="mute-0" class="mute-btn" onclick="toggleMute(0)">MUTE</button>
+                </div>
+
+                <!-- ŚCIEŻKA 2: TŁO -->
+                <div class="track-slot">
+                    <label for="audio-input-1" class="icon-btn" title="Dodaj plik Tła">➕</label>
+                    <input type="file" id="audio-input-1" accept="audio/*" onchange="loadTrackFile(1, this)">
+                    <span id="track-name-1" class="track-name">Tło muzyczne (nazwa pliku)</span>
+                    
+                    <select id="track-ch-1" class="channel-select" onchange="updateTrackChannel(1, this.value)">
+                        <script>for(let i=1; i<=32; i++) document.write(`<option value="${i}" ${i==2?'selected':''}>CH${i}</option>`);</script>
+                    </select>
+                    
+                    <span style="color:#aaa; font-size:0.8em; margin-left:15px;">Głośność</span>
+                    <input type="range" id="vol-1" class="vol-slider" min="0" max="100" value="100" oninput="updateVolume(1, this.value)">
+                    <span id="vol-txt-1" class="vol-text">100%</span>
+                    
+                    <button id="mute-1" class="mute-btn" onclick="toggleMute(1)">MUTE</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- SEKCJA DOLNA (TERAZ TYLKO 2 KOLUMNY) -->
+        <!-- ========================================= -->
+        <div class="main-content" id="main-content-area">
+            
+            <!-- KOLUMNA 1: ŚWIATŁA (LEWA) -->
+            <div class="column col-lights" id="col-lights">
+                <div class="panel-header">ŚWIATŁA</div>
+                <div id="scenes-container" class="scrollable-content">
+                    <!-- JS generuje przyciski -->
+                </div>
+            </div>
+
+            <div class="resizer" id="resizer-1"></div>
+
+            <!-- KOLUMNA 2: PDF (PRAWA) -->
+            <div class="column col-pdf" id="col-pdf">
+                <div class="panel-header">
+                    SCENARIUSZ (PDF)
+                    <label for="pdf-input" class="pdf-btn">📂 Otwórz PDF</label>
+                    <input type="file" id="pdf-input" accept="application/pdf">
+                </div>
+                <div class="pdf-viewer">
+                    <div id="resizer-overlay" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; z-index:10;"></div>
+                    <iframe id="pdf-frame" src=""></iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PANEL KONFIGURACJI MIKSERA X32 (POPUP) -->
+    <div id="mixer-config-overlay" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <h3 style="margin-bottom:15px; color:#fff;">Konfiguracja Audio</h3>
+            <div class="modal-row">
+                <label>Tryb odtwarzania:</label>
+                <select id="playback-mode-select" onchange="applyPlaybackModeUI()">
+                    <option value="playlist">Stereo (Słuchawki/Głośniki)</option>
+                    <option value="mixer">MIKSER (Wielokanałowe USB X32)</option>
+                </select>
+            </div>
+            <div class="modal-row">
+                <label>Urządzenie wyjściowe:</label>
+                <select id="audio-output-select"></select>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeMixerConfig()" class="btn-close">ZAMKNIJ</button>
+                <button onclick="initAudioEngine()" class="btn-save">ZAPISZ I AKTYWUJ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

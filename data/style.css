@@ -1,0 +1,209 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000; height: 100vh; overflow: hidden; color: #fff;
+}
+.container {
+    display: flex; flex-direction: column; height: 100vh; width: 100vw;
+}
+
+/* ================= GÓRNY DASHBOARD (GRID 3 CZĘŚCI) ================= */
+.dashboard-top {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 15% 25% 60%; 
+    gap: 5px;
+    padding: 5px;
+    background: #000;
+    border-bottom: 2px solid #333;
+    /* Zmieniono stałą wysokość na auto, by uniknąć zachodzenia okien */
+    height: auto; 
+    min-height: 180px;
+}
+
+/* --- 1. LEWY PANEL (BUTTONY) --- */
+.dash-left {
+    display: flex; flex-direction: column; gap: 5px;
+}
+#btn-blackout {
+    flex: 2; background: #000; color: #e74c3c; border: 3px solid #c0392b;
+    font-size: 1.4em; font-weight: 900; cursor: pointer; text-transform: uppercase;
+}
+#btn-blackout:active { background: #c0392b; color: #000; }
+
+#btn-skip {
+    flex: 1; background: #f39c12; color: #000; border: none;
+    font-size: 1.2em; font-weight: 900; cursor: pointer; text-transform: uppercase;
+}
+#btn-skip:hover { background: #f1c40f; }
+#btn-skip:active { background: #e67e22; }
+
+/* --- 2. ŚRODKOWY PANEL (TECH + INFO) --- */
+.dash-center {
+    display: flex; flex-direction: column; gap: 5px;
+}
+
+.tech-panel {
+    flex: 1; background: #1a1a1a; border: 1px solid #333; padding: 5px;
+    display: flex; flex-direction: column; justify-content: space-between;
+}
+
+#btn-reset-master {
+    width: 100%; background: #c0392b; color: white; border: none;
+    padding: 8px; font-weight: 900; font-size: 1.1em; cursor: pointer;
+    text-transform: uppercase;
+}
+
+.slaves-row { display: flex; gap: 10px; flex: 1; margin-top: 5px; }
+.slave-unit {
+    flex: 1; background: #222; border: 1px solid #444; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.slave-info { font-size: 0.85em; color: #ccc; font-weight: bold; }
+.slave-status { font-size: 1.1em; font-weight: 900; color: #aaa; margin: 5px 0; }
+.slave-unit button {
+    width: 95%; background: #555; color: #fff; border: none;
+    padding: 6px; font-size: 0.9em; font-weight: bold; cursor: pointer;
+    text-transform: uppercase;
+}
+.led {
+    position: absolute; top: 5px; right: 5px; width: 6px; height: 6px;
+    border-radius: 50%; background: #444;
+}
+.led.connected { background: #2ecc71; box-shadow: 0 0 5px #2ecc71; }
+
+.info-strip {
+    height: 40px; background: #000; display: flex; border: 1px solid #333;
+}
+#current-sequence-info {
+    flex: 1; padding: 0 15px; display: flex; align-items: center;
+    color: #2ecc71; font-weight: 900; font-size: 1.5em; text-transform: uppercase;
+}
+#progress-text {
+    padding: 0 15px; display: flex; align-items: center;
+    color: #fff; font-weight: bold; font-size: 1.1em;
+    border-left: 1px solid #333;
+}
+
+/* --- 3. PRAWY PANEL (NOWE AUDIO) --- */
+.dash-right {
+    background: #000; border: 2px solid #3498db; padding: 5px 15px;
+    display: flex; flex-direction: column; justify-content: space-around;
+}
+
+.audio-header-row {
+    display: flex; justify-content: space-between; align-items: center;
+}
+
+#main-clock {
+    font-family: 'Courier New', monospace; font-size: 3.5em; font-weight: 900;
+    color: #3498db; text-shadow: 0 0 10px rgba(52,152,219,0.3);
+    line-height: 1; margin: 0;
+}
+
+.audio-controls-top {
+    display: flex; align-items: center; gap: 10px;
+}
+
+/* Ujednolicone wymiary przycisków PLAY i STOP */
+.play-btn, .stop-btn { 
+    border: 1px solid transparent; 
+    font-weight: bold; font-size: 1.1em; cursor: pointer; 
+    width: 120px; height: 45px; 
+    display: flex; justify-content: center; align-items: center;
+    box-sizing: border-box; text-transform: uppercase;
+}
+.play-btn { background: #27ae60; color: #fff; border-color: #2ecc71; }
+.stop-btn { background: #222; color: #fff; border-color: #444; }
+.stop-btn.active { background: #c0392b; border-color: #e74c3c; color: #fff; }
+
+.seek-input-row {
+    display: flex; align-items: center; gap: 5px; font-size: 0.9em; color: #f1c40f;
+}
+#seek-time-input {
+    width: 70px; background: #fff; border: none; padding: 4px 5px;
+    text-align: center; font-family: monospace; font-weight: bold; color: #000;
+}
+.seek-input-row button {
+    background: #555; color: #fff; border: none; padding: 4px 10px; cursor: pointer; font-weight: bold;
+}
+
+.slider-wrapper { width: 100%; margin: 5px 0; }
+input[type=range] { width: 100%; -webkit-appearance: none; appearance: none; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: #333; border-radius: 3px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 8px; border-radius: 2px; background: #e74c3c; margin-top: -7px; cursor: pointer; }
+
+/* Slot na ścieżkę */
+.track-slot {
+    display: flex; align-items: center; gap: 10px; background: #111; 
+    padding: 8px; border: 1px solid #333; font-size: 0.9em; margin-bottom: 2px;
+}
+.icon-btn { cursor: pointer; font-size: 1.5em; color: #aaa; text-decoration: none; }
+.icon-btn:hover { color: #fff; }
+.track-name { flex: 1; color: #aaa; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.channel-select { background: #222; color: #fff; border: 1px solid #444; padding: 4px; font-size: 0.9em; }
+.vol-slider { width: 120px !important; }
+.vol-text { width: 45px; text-align: right; font-weight: bold; font-family: monospace; }
+
+.mute-btn {
+    background: #c0392b; color: #fff; border: none; padding: 5px 12px; 
+    font-weight: bold; cursor: pointer; width: 70px; text-align: center;
+}
+.mute-btn.muted {
+    background: #222; color: #7f8c8d; border: 1px solid #444;
+}
+
+/* ================= DOLNA CZĘŚĆ (2 KOLUMNY) ================= */
+.main-content { display: flex; flex: 1; min-height: 0; position: relative;}
+
+.column { display: flex; flex-direction: column; border-right: 1px solid #222; overflow: hidden; }
+.col-lights { flex: 0 0 25%; background: #000; }
+.col-pdf { flex: 1; background: #222; position: relative; border-right: none;}
+
+.panel-header {
+    background: #1a1a1a; color: #bbb; padding: 5px 10px; font-size: 0.85em;
+    font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #333;
+    display: flex; justify-content: space-between; align-items: center; height: 35px;
+}
+
+/* PRZYCISKI SCEN */
+#scenes-container { overflow-y: auto; padding: 10px; flex: 1; }
+.btn {
+    width: 100%; height: 60px; margin-bottom: 5px; border: 1px solid #333;
+    border-radius: 4px; cursor: pointer; color: #eee; position: relative;
+    display: flex; overflow: hidden;
+}
+.btn-scene { background: #2c3e50; border-left: 5px solid #34495e; }
+.btn-scene.active { background: #2980b9; border-left: 5px solid #3498db; color: #fff; }
+.btn-content { flex: 1; padding: 5px 10px; display: flex; flex-direction: column; justify-content: center; }
+.btn-main { font-size: 1.1em; font-weight: 900; text-transform: uppercase; }
+.btn-sub { font-size: 0.8em; color: #bdc3c7; margin-top: 2px; font-style: italic; }
+.active .btn-sub { color: #fff; }
+.time-input {
+    width: 90px; height: 100%; background: #f39c12; color: #000; border: none;
+    font-family: monospace; font-weight: 900; font-size: 1.4em; text-align: center;
+}
+
+input[type="file"] { display: none !important; }
+
+.resizer { width: 6px; background: #1a1a1a; cursor: col-resize; z-index: 5; flex-shrink: 0; }
+.resizer:hover { background: #3498db; }
+
+/* Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.modal-content { background: #1a1a1a; border: 2px solid #3498db; padding: 25px; border-radius: 8px; width: 400px; }
+.modal-row { margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px; }
+.modal-row label { font-size: 0.9em; color: #aaa; }
+.modal-row select { background: #222; border: 1px solid #444; color: #fff; padding: 8px; }
+.modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+.modal-buttons button { flex: 1; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-close { background: #555; color: #fff; }
+.btn-save { background: #27ae60; color: #fff; }
+
+.pdf-btn { background: #3498db; color: white; padding: 2px 8px; border-radius: 3px; cursor: pointer; text-transform: none; font-size: 0.9em;}
+.pdf-viewer { flex: 1; position: relative; height: 100%; }
+iframe { width: 100%; height: 100%; border: none; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #444; }
