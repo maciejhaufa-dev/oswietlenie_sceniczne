@@ -428,3 +428,9 @@ iframe { width: 100%; height: 100%; border: none; }
     .ed-siatka { grid-template-columns: 1fr; }
     .esp-okno { width: 100%; min-width: 0; position: absolute; inset: 0; z-index: 20; }
 }
+
+/* akcja WYGAŚ WSZYSTKO */
+.ed-akcja.gas { border-left-color: #e74c3c; background: #1e0f0f; }
+.ed-tag.gas { background: #e74c3c; color: #fff; }
+.ed-add-gas { width: auto !important; background: #c0392b; color: #fff; border: 1px solid #e74c3c; white-space: nowrap; }
+.ed-add-gas:hover { background: #e74c3c; }

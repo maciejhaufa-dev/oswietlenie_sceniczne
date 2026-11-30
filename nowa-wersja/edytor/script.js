@@ -643,11 +643,26 @@ function renderEdytorSceny(box) {
 
         k.akcje.forEach((a, ai) => d.appendChild(RenderAkcjaHTML(a, ki, ai)));
 
+        const addRow = document.createElement('div');
+        addRow.style.display = 'flex';
+        addRow.style.gap = '4px';
+
         const add = document.createElement('button');
         add.className = 'ed-add';
+        add.style.flex = '1';
         add.textContent = '+ akcja';
         add.onclick = () => otworzModal(ki, null);
-        d.appendChild(add);
+        addRow.appendChild(add);
+
+        const gas = document.createElement('button');
+        gas.className = 'ed-add ed-add-gas';
+        gas.style.width = 'auto';
+        gas.textContent = '■ WYGAŚ';
+        gas.title = 'Dodaj WYGAŚ WSZYSTKO (stopAll) do tego kroku';
+        gas.onclick = () => dodajGas(ki);
+        addRow.appendChild(gas);
+
+        d.appendChild(addRow);
 
         box.appendChild(d);
     });
@@ -691,7 +706,9 @@ function RenderAkcjaHTML(a, ki, ai) {
     el.className = 'ed-akcja ' + a.typ;
     let txt = '';
 
-    if (a.typ === 'onoff') {
+    if (a.typ === 'gas') {
+        txt = `<span class="ed-tag gas">STOP</span> <b>WYGAŚ WSZYSTKO</b> <small>(master + slave + DMX)</small>`;
+    } else if (a.typ === 'onoff') {
         txt = `<span class="ed-tag onoff">ON/OFF</span> L${a.lampa} <b>${a.on ? 'ON' : 'OFF'}</b>`;
     } else if (a.typ === 'dim') {
         txt = `<span class="ed-tag dim">DIM</span> L${a.lampa} <b>${a.start} → ${a.koniec}</b> w ${a.czasS}s`;
@@ -718,7 +735,8 @@ function otworzModal(krokIdx, akcjaIdx) {
     ED.seq = null;
 
     const sel = document.getElementById('sel-lamp');
-    sel.innerHTML = LAMPY.map(l => `<option value="${l.nr}">${l.label}</option>`).join('');
+    sel.innerHTML = `<option value="0" style="background:#c0392b;color:#fff;">${LAMPA_GAS.label}</option>`
+        + LAMPY.map(l => `<option value="${l.nr}">${l.label}</option>`).join('');
     sel.value = 10;
 
     document.getElementById('akcja-title').textContent =
@@ -734,6 +752,18 @@ function zamknijModal() {
 
 function onLampaChange() {
     const nr = +document.getElementById('sel-lamp').value;
+
+    // L0 — WYGAŚ WSZYSTKO
+    if (nr === 0) {
+        document.getElementById('form-onoff').style.display = 'none';
+        document.getElementById('form-dim').style.display = 'none';
+        document.getElementById('form-dmx').style.display = 'none';
+        document.getElementById('gas-info').style.display = 'flex';
+        return;
+    }
+    const gi = document.getElementById('gas-info');
+    if (gi) gi.style.display = 'none';
+
     const l = lampa(nr);
     const fo = document.getElementById('form-onoff');
     const fd = document.getElementById('form-dim');
@@ -855,8 +885,17 @@ function rysujSekwencje() {
 /* ---------------- ZAPIS AKCJI ---------------- */
 function zapiszAkcje() {
     const nr = +document.getElementById('sel-lamp').value;
-    const l = lampa(nr);
     const krok = ED.spektakl.sceny[ED.idxSceny].kroki[ED.krokIdx];
+
+    // L0 — WYGAŚ WSZYSTKO (nic wiecej nie trzeba)
+    if (nr === 0) {
+        krok.akcje.push(akcjaGas());
+        zamknijModal();
+        renderEdytor(); renderEdytorDuzy(); generujEspNow();
+        return;
+    }
+
+    const l = lampa(nr);
     let akcja = null;
 
     if (l.typ === 'onoff') {
@@ -946,6 +985,13 @@ function generujEspNow() {
         box.appendChild(linia(`KROK ${ki + 1}`, 'krok'));
 
         k.akcje.forEach(a => {
+            if (a.typ === 'gas') {
+                box.appendChild(linia('  DATA_PACKET { target:1, type:0xFF }  → SLAVE LEWY', 'stop'));
+                box.appendChild(linia('  DATA_PACKET { target:2, type:0xFF }  → SLAVE PRAWY', 'stop'));
+                box.appendChild(linia('  MASTER: dmx.clear() + GPIO LOW + PWM 0', 'stop'));
+                suma = 0;   // po stopie licznik czasu od nowa
+                return;
+            }
             if (a.typ === 'onoff') {
                 const l = lampa(a.lampa);
                 const tgt = l.plytka === 'master' ? 0 : (l.plytka === 'lewy' ? 1 : 2);
@@ -988,4 +1034,52 @@ function generujEspNow() {
 
     const ile = box.querySelectorAll('.esp-linia').length;
     box.appendChild(linia(`— ${ile} linii, ~${suma / 1000} s trwania —`, 'info'));
+}
+
+/* ==========================================================================
+   WYKONANIE SCENY — kolejka jak w maszynie stanów z main.cpp
+   ========================================================================== */
+let KOLEJKA = [];
+let kolejkaBusy = false;
+
+function UruchomScene(sp, idx) {
+    const sc = sp.sceny[idx];
+    if (!sc) return;
+    KOLEJKA = [];
+    kolejkaBusy = false;
+
+    if (sc.gasi) { Blackout(); return; }
+    if (!sc.kroki.length) return;
+
+    KOLEJKA = sc.kroki.map(k => ({ krok: k }));
+    przetwarzajKolejke();
+}
+
+function przetwarzajKolejke() {
+    if (kolejkaBusy) return;
+    const item = KOLEJKA.shift();
+    if (!item) return;
+    kolejkaBusy = true;
+
+    const odstep = Math.max(10, (item.krok.czasS || 0) * 1000);  // min 10 ms
+    setTimeout(() => {
+        (item.krok.akcje || []).forEach(a => {
+            if (a.typ === 'onoff' && a.lampa === 0) { Blackout(); return; }
+            if (a.typ === 'dim' && a.lampa === 0) { Blackout(); return; }
+        });
+        kolejkaBusy = false;
+        przetwarzajKolejke();
+    }, odstep);
+}
+
+function Blackout() {
+    console.log('ESP-NOW: STOP ALL do wszystkich plytek');
+}
+
+/* --------------------------------------------------------------------------
+   SZYBKA AKCJA: WYGAŚ WSZYSTKO jednym kliknięciem (bez modala)
+   -------------------------------------------------------------------------- */
+function dodajGas(krokIdx) {
+    ED.spektakl.sceny[ED.idxSceny].kroki[krokIdx].akcje.push(akcjaGas());
+    renderEdytor(); renderEdytorDuzy(); generujEspNow();
 }

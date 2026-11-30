@@ -27,6 +27,10 @@ const LAMPY = [];
 
 const lampa = nr => LAMPY.find(l => l.nr === nr);
 
+// L0 = WYGAŚ WSZYSTKO. Specjalna "lampa", ktora gasi cala instalacje (stopAll).
+const LAMPA_GAS = { nr: 0, plytka: 'all', plytkaNazwa: 'Wszystko', typ: 'gas', pin: 0,
+                    label: 'L0 · WYGAŚ WSZYSTKO (stopAll)' };
+
 // ============================================================================
 //  TYPY LAMP DMX — z komentarzy w Lampy.h
 // ============================================================================
@@ -156,6 +160,8 @@ const BIBLIOTEKA = [PAULINA];
 function nowySpektakl(nazwa) {
   return { id: 'sp-' + Date.now(), nazwa, opis: '', sceny: [] };
 }
+function akcjaGas() { return { lampa: 0, typ: 'gas' }; }
+
 function nowaScena(nr) {
   return { nazwa: nr, opis: 'NOWA SCENA', czas: '00:00', kroki: [] };
 }
