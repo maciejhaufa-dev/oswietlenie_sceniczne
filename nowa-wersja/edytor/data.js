@@ -1,0 +1,192 @@
+// ============================================================================
+//  DANE SPRZĘTOWE — jedno źródło prawdy (odpowiada src/Lampy.h)
+// ============================================================================
+//  Tu i tylko tu opisujemy, co jest podłączone. Edytor i silnik korzystają z tego.
+//  Docelowo ten sam plik powstanie w C++ (albo będzie czytany z JSON).
+// ============================================================================
+
+// --- 27 lamp, numeracja dokładnie jak w Lampy.h ---
+const LAMPY = [];
+(function () {
+  const plytki = [
+    { id: 'master', nazwa: 'Master', onoff: [4, 16, 17, 5], dim: [12, 14, 27, 26], dmx: 9,  baza: 1  },
+    { id: 'lewy',   nazwa: 'Lewy',   onoff: [4, 16, 17, 5], dim: [12, 14, 27, 26], dmx: 18, baza: 10 },
+    { id: 'prawy',  nazwa: 'Prawy',  onoff: [4, 16, 17, 5], dim: [12, 14, 27, 26], dmx: 27, baza: 19 },
+  ];
+  plytki.forEach(p => {
+    p.onoff.forEach((pin, i) => LAMPY.push({
+      nr: p.baza + i, plytka: p.id, plytkaNazwa: p.nazwa, typ: 'onoff', pin, label: `L${p.baza + i} · ON/OFF ${p.nazwa} (GPIO ${pin})`
+    }));
+    p.dim.forEach((pin, i) => LAMPY.push({
+      nr: p.baza + 4 + i, plytka: p.id, plytkaNazwa: p.nazwa, typ: 'dim', pin, label: `L${p.baza + 4 + i} · DIM ${p.nazwa} (GPIO ${pin})`
+    }));
+    LAMPY.push({ nr: p.dmx, plytka: p.id, plytkaNazwa: p.nazwa, typ: 'dmx', pin: 0, label: `L${p.dmx} · DMX ${p.nazwa} (magistrala)` });
+  });
+  LAMPY.sort((a, b) => a.nr - b.nr);
+})();
+
+const lampa = nr => LAMPY.find(l => l.nr === nr);
+
+// ============================================================================
+//  TYPY LAMP DMX — z komentarzy w Lampy.h
+// ============================================================================
+//  kanały: kolejność ma znaczenie! To definiuje, co reżyser wypełnia.
+// ============================================================================
+const TYPY_DMX = [
+  {
+    id: 'stary-bar', nazwa: 'Stary bar (3 kanały)', kanaly: ['R', 'G', 'B'],
+    opis: 'RGB bez kanału jasności'
+  },
+  {
+    id: 'nowy-bar', nazwa: 'Nowy bar (4 kanały)', kanaly: ['jasnosc', 'R', 'G', 'B'],
+    opis: 'jasność + RGB'
+  },
+  {
+    id: 'maly', nazwa: 'DMX mały (4 kanały)', kanaly: ['moc', 'R', 'G', 'B'],
+    opis: 'moc + RGB'
+  },
+  {
+    id: 'sredni', nazwa: 'DMX średni (6 kanałów)', kanaly: ['R', 'G', 'B', 'W', 'jasnosc'],
+    opis: 'tryb 6-kanałowy — RGB + biały + jasność'
+  },
+  {
+    id: 'duzy', nazwa: 'DMX duży (10 kanałów)', kanaly: ['jasnosc', 'R', 'G', 'B', 'W', 'amber'],
+    opis: 'tryb 10-kanałowy A001 — jasność + RGB + biały + amber'
+  },
+];
+const typDmx = id => TYPY_DMX.find(t => t.id === id);
+
+// etykiety pól w formularzu
+const POLE_LABEL = {
+  jasnosc: 'Jasność', moc: 'Moc', R: 'R', G: 'G', B: 'B', W: 'Biały', amber: 'Amber'
+};
+const POLE_MAX = {
+  jasnosc: 255, moc: 255, R: 255, G: 255, B: 255, W: 255, amber: 255
+};
+
+// ============================================================================
+//  BIBLIOTEKA SPEKTAKLI — „Paulina" jako gotowiec
+// ============================================================================
+//  Struktura: spektakl → sceny → kroki → akcje
+//  Akcja ON/OFF : { lampa, typ:'onoff', on }
+//  Akcja DIM    : { lampa, typ:'dim', start, koniec, czasS }
+//  Akcja DMX    : { lampa(magistrala), typ:'dmx', typLampy, adres, se seq }
+//  Sekwencja    : { kroki: [ {wartosci:{...}, czasS} , ... ] }
+// ============================================================================
+
+const PAULINA = {
+  id: 'paulina',
+  nazwa: 'Paulina Jaraczewska — Matematyka Miłości',
+  opis: 'Gotowy scenariusz bazowy (wzorzec)',
+  sceny: [
+    {
+      nazwa: '1.0', opis: 'UPADEK', czas: '00:12',
+      kroki: [{
+        czasS: 0,
+        akcje: [
+          { lampa: 10, typ: 'onoff', on: 1 },
+          { lampa: 11, typ: 'onoff', on: 1 },
+          { lampa: 21, typ: 'onoff', on: 1 },
+          { lampa: 18, typ: 'dmx', typLampy: 'nowy-bar', adres: 40,
+            seq: { kroki: [{ wartosci: { jasnosc: 200, R: 255, G: 255, B: 100 }, czasS: 0 }] } },
+        ]
+      }]
+    },
+    {
+      nazwa: '1.1', opis: 'CIEMNOŚĆ', czas: '00:04', gasi: true, kroki: []
+    },
+    {
+      nazwa: '2.0', opis: 'POTRZEBA PRZEMIANY', czas: '00:35',
+      kroki: [{
+        czasS: 0,
+        akcje: [
+          { lampa: 10, typ: 'onoff', on: 1 },
+          { lampa: 11, typ: 'onoff', on: 1 },
+          { lampa: 21, typ: 'onoff', on: 1 },
+          { lampa: 18, typ: 'dmx', typLampy: 'nowy-bar', adres: 40,
+            seq: { kroki: [{ wartosci: { jasnosc: 200, R: 255, G: 255, B: 100 }, czasS: 0 }] } },
+        ]
+      }]
+    },
+    {
+      nazwa: '3.0', opis: 'KAZANIE WURSTA', czas: '00:50',
+      kroki: [{
+        czasS: 0,
+        akcje: [
+          { lampa: 22, typ: 'onoff', on: 1 },
+          { lampa: 27, typ: 'dmx', typLampy: 'nowy-bar', adres: 10,
+            seq: { kroki: [{ wartosci: { jasnosc: 200, R: 255, G: 255, B: 100 }, czasS: 0 }] } },
+        ]
+      }]
+    },
+    {
+      nazwa: '3.1', opis: 'SALON', czas: '01:20',
+      kroki: [
+        {
+          czasS: 0,
+          akcje: [
+            { lampa: 10, typ: 'onoff', on: 1 },
+            { lampa: 11, typ: 'onoff', on: 1 },
+            { lampa: 21, typ: 'onoff', on: 1 },
+            { lampa: 18, typ: 'dmx', typLampy: 'nowy-bar', adres: 40,
+              seq: { kroki: [{ wartosci: { jasnosc: 200, R: 255, G: 255, B: 100 }, czasS: 0 }] } },
+          ]
+        },
+        {
+          czasS: 2,
+          akcje: [
+            { lampa: 22, typ: 'onoff', on: 0 },
+            { lampa: 27, typ: 'dmx', typLampy: 'nowy-bar', adres: 10,
+              seq: { kroki: [{ wartosci: { jasnosc: 0, R: 0, G: 0, B: 0 }, czasS: 1 }] } },
+          ]
+        }
+      ]
+    },
+    {
+      nazwa: '4.0', opis: 'GABINET', czas: '02:05',
+      kroki: [{
+        czasS: 0,
+        akcje: [
+          { lampa: 12, typ: 'onoff', on: 1 },
+          { lampa: 19, typ: 'onoff', on: 1 },
+          { lampa: 20, typ: 'onoff', on: 1 },
+          { lampa: 27, typ: 'dmx', typLampy: 'nowy-bar', adres: 70,
+            seq: { kroki: [{ wartosci: { jasnosc: 200, R: 255, G: 255, B: 100 }, czasS: 0 }] } },
+        ]
+      }]
+    },
+    {
+      nazwa: '9.0', opis: 'FINAŁ', czas: '02:40',
+      kroki: [{
+        czasS: 0,
+        akcje: [
+          { lampa: 10, typ: 'onoff', on: 1 },
+          { lampa: 11, typ: 'onoff', on: 1 },
+          { lampa: 12, typ: 'onoff', on: 1 },
+          { lampa: 1,  typ: 'onoff', on: 1 },
+          { lampa: 2,  typ: 'onoff', on: 1 },
+          { lampa: 19, typ: 'onoff', on: 1 },
+          { lampa: 20, typ: 'onoff', on: 1 },
+          { lampa: 21, typ: 'onoff', on: 1 },
+          { lampa: 18, typ: 'dmx', typLampy: 'nowy-bar', adres: 40,
+            seq: { kroki: [{ wartosci: { jasnosc: 255, R: 255, G: 255, B: 255 }, czasS: 3 }] } },
+          { lampa: 27, typ: 'dmx', typLampy: 'nowy-bar', adres: 70,
+            seq: { kroki: [{ wartosci: { jasnosc: 255, R: 255, G: 255, B: 255 }, czasS: 3 }] } },
+        ]
+      }]
+    },
+  ]
+};
+
+const BIBLIOTEKA = [PAULINA];
+
+// ============================================================================
+//  POMOCNICZE
+// ============================================================================
+function nowySpektakl(nazwa) {
+  return { id: 'sp-' + Date.now(), nazwa, opis: '', sceny: [] };
+}
+function nowaScena(nr) {
+  return { nazwa: nr, opis: 'NOWA SCENA', czas: '00:00', kroki: [] };
+}
+function nowyKrok() { return { czasS: 0, akcje: [] }; }

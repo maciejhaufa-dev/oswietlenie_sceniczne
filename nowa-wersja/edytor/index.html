@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edytor oświetlenia — prototyp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- PASEK GÓRNY -->
+<header class="topbar">
+  <div class="brand">OŚWIETLENIE <span>edytor</span></div>
+  <nav class="modes">
+    <button class="mode active" data-mode="edytuj">EDYTUJ</button>
+    <button class="mode" data-mode="graj">GRAJ</button>
+  </nav>
+  <div class="sim">
+    <span>symulator:</span>
+    <button id="btn-sim" class="sim-btn">▶ POKAŻ RUCH</button>
+    <span id="sim-conn" class="dot off"></span>
+  </div>
+</header>
+
+<!-- EKRAN: BIBLIOTEKA -->
+<main id="screen-shows" class="screen active">
+  <h1>Biblioteka spektakli</h1>
+  <p class="hint">To jest lista, z której reżyser wybiera gotowy scenariusz. „Paulina" jest już w środku jako wzorzec.</p>
+  <div id="shows-list" class="cards"></div>
+  <button id="btn-new-show" class="btn-primary big">+ NOWY SPEKTAKL</button>
+</main>
+
+<!-- EKRAN: SCENY -->
+<main id="screen-scenes" class="screen">
+  <div class="crumb"><a href="#" id="back-shows">← biblioteka</a> / <strong id="show-name"></strong></div>
+  <h2>Sceny</h2>
+  <div id="scenes-list" class="scene-list"></div>
+  <button id="btn-new-scene" class="btn-primary">+ DODAJ SCENĘ</button>
+</main>
+
+<!-- EKRAN: EDYTOR SCENY -->
+<main id="screen-editor" class="screen">
+  <div class="crumb"><a href="#" id="back-scenes">← sceny</a> / <strong id="scene-name"></strong></div>
+  <div class="editor-head">
+    <label>Nazwa <input id="in-scene-name" type="text"></label>
+    <label>Opis <input id="in-scene-desc" type="text"></label>
+    <label>Czas dla operatora <input id="in-scene-time" type="text" placeholder="00:12" size="6"></label>
+  </div>
+  <div id="steps"></div>
+  <button id="btn-add-step" class="btn-ghost">+ DODAJ KROK</button>
+  <div class="editor-actions">
+    <button id="btn-test" class="btn-test">▶ TEST NA ŚWIATŁACH</button>
+    <button id="btn-save" class="btn-primary">ZAPISZ</button>
+  </div>
+</main>
+
+<!-- EKRAN: GRAJ -->
+<main id="screen-play" class="screen">
+  <div class="crumb"><strong id="play-show"></strong></div>
+  <button class="btn-blackout" onclick="Blackout()">WYGAŚ WSZYSTKO</button>
+  <div id="play-scenes" class="play-grid"></div>
+</main>
+
+<!-- PANEL: DODAJ AKCJĘ -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="modal-title">Dodaj akcję</h3>
+
+    <label class="field">Lampa
+      <select id="sel-lamp"></select>
+    </label>
+
+    <!-- ON/OFF -->
+    <div id="form-onoff" class="form">
+      <div class="seg">
+        <button data-v="1" class="seg-btn">ON</button>
+        <button data-v="0" class="seg-btn">OFF</button>
+      </div>
+    </div>
+
+    <!-- DIM -->
+    <div id="form-dim" class="form hidden">
+      <div class="row3">
+        <label>Start <input id="dim-start" type="number" min="0" max="255" value="255"></label>
+        <label>Koniec <input id="dim-end" type="number" min="0" max="255" value="0"></label>
+        <label>Czas (s) <input id="dim-time" type="number" min="0" max="60" value="5"></label>
+      </div>
+      <div class="dim-preview"><span id="dim-dir">wygaszanie</span> <b id="dim-barival">255 → 0 w 5 s</b></div>
+    </div>
+
+    <!-- DMX -->
+    <div id="form-dmx" class="form hidden">
+      <label class="field">Magistrala
+        <select id="sel-bus">
+          <option value="9">DMX master</option>
+          <option value="18">DMX lewy</option>
+          <option value="27">DMX prawy</option>
+        </select>
+      </label>
+      <label class="field">Typ lampy
+        <select id="sel-type"></select>
+      </label>
+      <label class="field">Adres startowy
+        <input id="in-addr" type="number" min="1" max="512" value="1">
+        <small id="addr-info"></small>
+      </label>
+      <div id="dmx-params" class="params"></div>
+      <button id="btn-make-seq" class="btn-ghost">+ UTWÓRZ SEKWENCJĘ</button>
+      <div id="seq-preview" class="seq hidden"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="btn-cancel" class="btn-ghost">ANULUJ</button>
+      <button id="btn-ok" class="btn-primary">DODAJ</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: SYMULATOR -->
+<section id="sim" class="sim-panel">
+  <div class="sim-head">
+    <strong>Symulator magistrali</strong>
+    <span class="hint">dokładnie to, co poleci po ESP-NOW / RS485</span>
+    <button id="sim-close" class="x">×</button>
+  </div>
+  <div class="sim-buses">
+    <div class="bus"><h4>MASTER</h4><div id="bus-9" class="chips"></div></div>
+    <div class="bus"><h4>LEWY</h4><div id="bus-18" class="chips"></div></div>
+    <div class="bus"><h4>PRAWY</h4><div id="bus-27" class="chips"></div></div>
+  </div>
+  <div class="sim-log"><div id="sim-log-list"></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
