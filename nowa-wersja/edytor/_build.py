@@ -32,7 +32,11 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
                 </div>
 
                 <div id="scenes-container" class="tab-pane active" data-pane="graj">
-                    <!-- sceny biezacego spektaklu -->
+                    <div id="tryb-pasek">
+                        <button id="btn-graj" class="tryb-btn active" onclick="ustawTryb('graj')">▶ GRAJ</button>
+                        <button id="btn-edytuj" class="tryb-btn" onclick="ustawTryb('edytuj')">✎ EDYTUJ</button>
+                    </div>
+                    <div id="lista-scen"><!-- sceny biezacego spektaklu --></div>
                 </div>
 
                 <div id="spektakle-container" class="tab-pane" data-pane="spektakle">
@@ -46,8 +50,7 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
             <div class="column col-right" id="col-right">
                 <div class="panel-header">
                     <div class="tabs">
-                        <button class="tab" data-rtab="edycja" id="tab-edycja"
-                                style="display:none;">EDYTOR ŚWIATEŁ</button>
+                        <button class="tab" data-rtab="edycja" id="tab-edycja">EDYTOR ŚWIATEŁ</button>
                         <button class="tab active" data-rtab="pdf">SCENARIUSZ (PDF)</button>
                     </div>
                     <label for="pdf-input" class="pdf-btn">📂 Otwórz PDF</label>
@@ -56,8 +59,8 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
 
                 <div id="pane-edycja" class="right-pane">
                     <div id="ed-pasek">
-                        <span id="ed-tryb">TRYB EDYCJI</span>
-                        <button id="btn-koniec" onclick="wyjdzZEdycji()">ZAKOŃCZ EDYCJĘ</button>
+                        <span id="ed-tryb">EDYTOR ŚWIATEŁ</span>
+                        <span id="ed-scena-info"></span>
                     </div>
                     <div id="editor-detale"></div>
                 </div>
@@ -69,7 +72,6 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
                         <iframe id="pdf-frame" src=""></iframe>
                     </div>
                 </div>
-            </div>
             </div>
 
 '''

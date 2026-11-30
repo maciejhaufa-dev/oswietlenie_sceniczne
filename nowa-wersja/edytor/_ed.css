@@ -288,3 +288,50 @@
 /* ed-scena: uklad z dodatkowym przyciskiem */
 .ed-scena { gap: 5px; }
 .ed-scena-t { flex: 0 0 auto; }
+
+/* ==========================================================================
+   PASEK TRYB GRAJ / EDYTUJ  (nad listą scen)
+   ========================================================================== */
+#tryb-pasek {
+    display: flex; gap: 4px; padding: 6px 8px 8px; border-bottom: 1px solid #222;
+}
+.tryb-btn {
+    flex: 1; background: #1a1a1a; color: #888; border: 1px solid #333;
+    padding: 9px 6px; font-size: 0.8em; font-weight: 900; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.5px; font-family: inherit;
+}
+.tryb-btn:hover { color: #fff; background: #222; }
+#btn-graj.active   { background: #27ae60; color: #fff; border-color: #2ecc71; }
+#btn-edytuj.active { background: #2980b9; color: #fff; border-color: #3498db; }
+
+#lista-scen { flex: 1; overflow-y: auto; padding: 8px; }
+
+/* lista scen w trybie edycji */
+.btn-scene.w-edycji { border-left-color: #3498db; cursor: grab; }
+.btn-scene.przeciagany { opacity: 0.4; }
+.btn-scene.nad-scena {
+    border-top: 3px solid #2ecc71;
+    background: #14351f;
+}
+.btn-scene .time-input { cursor: pointer; }
+.btn-scene.w-edycji .time-input { cursor: text; }
+
+/* pasek nad parametrami sceny */
+#ed-pasek {
+    display: flex; align-items: center; gap: 10px;
+    background: #12242f; border-bottom: 1px solid #3498db;
+    padding: 6px 10px; flex: 0 0 auto;
+}
+#ed-tryb {
+    font-size: 0.7em; font-weight: 900; letter-spacing: 1px;
+    color: #3498db; text-transform: uppercase;
+}
+#ed-scena-info {
+    flex: 1; font-size: 0.75em; color: #2ecc71; font-weight: bold;
+    text-align: right; font-family: 'Courier New', monospace;
+}
+
+/* kolumny: sztywno 2, lewa waska */
+.main-content { display: flex; }
+.col-lights { flex: 0 0 26%; display: flex; flex-direction: column; min-width: 0; }
+.col-right  { flex: 1; display: flex; flex-direction: column; min-width: 0; }

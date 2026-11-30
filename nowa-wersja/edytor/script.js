@@ -426,17 +426,22 @@ function updateActiveButtons() {
 }
 
 /* ==========================================================================
-   EDYTOR NO-CODE — logika dopisana do oryginalnego script.js
-   Nie rusza grania scen: renderScenes()/sendScene() zostają jak były,
-   ale lista scen czyta z aktywnego spektaklu (ED.spektakl).
+   EDYTOR NO-CODE — logika
+   Układ: LEWA [ŚWIATŁA | SPEKTAKLE]  PRAWA [EDYTOR ŚWIATEŁ | SCENARIUSZ PDF]
    ========================================================================== */
 
-let ED = { spektakl: null, idxSceny: null, krokIdx: null, akcjaIdx: null, seq: null,
-           trybEdycji: false };
+let ED = {
+    spektakl: null,
+    idxSceny: null,
+    krokIdx: null,
+    seq: null,
+    tryb: 'graj',        // 'graj' | 'edytuj'
+    przeciagany: null    // indeks sceny podczas drag&drop
+};
 
 const $id = x => document.getElementById(x);
 
-/* ------------------------------------------------------------------ ZAKŁADKI LEWE */
+/* ========================================================== ZAKŁADKI LEWE */
 function przelaczZakladke(nazwa) {
     document.querySelectorAll('.tab[data-tab]').forEach(t =>
         t.classList.toggle('active', t.dataset.tab === nazwa));
@@ -444,10 +449,10 @@ function przelaczZakladke(nazwa) {
         p.classList.toggle('active', p.dataset.pane === nazwa));
 
     if (nazwa === 'spektakle') renderSpektakle();
-    if (nazwa === 'graj') renderScenes();
+    if (nazwa === 'graj') renderListaScen();
 }
 
-/* ------------------------------------------------------------------ ZAKŁADKI PRAWE */
+/* ========================================================== ZAKŁADKI PRAWE */
 function przelaczPrawa(ktora) {
     document.querySelectorAll('.tab[data-rtab]').forEach(t =>
         t.classList.toggle('active', t.dataset.rtab === ktora));
@@ -456,26 +461,25 @@ function przelaczPrawa(ktora) {
     if (ktora === 'edycja') renderEdytorSceny();
 }
 
-/* ------------------------------------------------------------------ TRYB EDYCJI */
-function wejdzWEdycje(i) {
-    ED.trybEdycji = true;
-    ED.idxSceny = i;
-    const tab = document.getElementById('tab-edycja');
-    if (tab) tab.style.display = '';          // zakladka sie pojawia
-    przelaczPrawa('edycja');
-    renderScenes();                            // lista po lewej: zaznaczona scena
+/* ========================================================== TRYB GRAJ / EDYTUJ */
+function ustawTryb(tryb) {
+    ED.tryb = tryb;
+
+    const bGraj = $id('btn-graj'), bEdyt = $id('btn-edytuj');
+    if (bGraj) bGraj.classList.toggle('active', tryb === 'graj');
+    if (bEdyt) bEdyt.classList.toggle('active', tryb === 'edytuj');
+
+    if (tryb === 'edytuj') {
+        przelaczPrawa('edycja');
+    } else {
+        ED.idxSceny = null;
+        przelaczPrawa('pdf');
+    }
+    renderListaScen();
+    renderEdytorSceny();
 }
 
-function wyjdzZEdycji() {
-    ED.trybEdycji = false;
-    ED.idxSceny = null;
-    const tab = document.getElementById('tab-edycja');
-    if (tab) tab.style.display = 'none';       // zakladka znika
-    przelaczPrawa('pdf');
-    renderScenes();
-}
-
-/* ------------------------------------------------------------------ SPEKTAKLE */
+/* ========================================================== SPEKTAKLE */
 function renderSpektakle() {
     const box = $id('spektakle-container');
     if (!box) return;
@@ -497,7 +501,7 @@ function renderSpektakle() {
             renderSpektakle();
             renderListaScen();
             renderEdytorSceny();
-            renderScenes();          // odśwież też tryb grania
+            renderScenes();
         };
         box.appendChild(d);
     });
@@ -520,64 +524,120 @@ function renderSpektakle() {
     box.appendChild(nowy);
 }
 
-/* ------------------------------------------------------------------ LISTA SCEN (lewa) */
+/* ========================================================== LISTA SCEN (lewa) */
 function renderListaScen() {
-    const box = $id('edytor-container');
+    const box = $id('lista-scen');
     if (!box) return;
     box.innerHTML = '';
 
-    const head = document.createElement('div');
-    head.className = 'ed-head';
-    head.innerHTML = `<button onclick="nowaScenaEd()">+ NOWA SCENA</button>`;
-    box.appendChild(head);
-
     if (!ED.spektakl) {
-        box.insertAdjacentHTML('beforeend', `<div class="ed-empty">Wybierz spektakl w zakładce SPEKTAKLE.</div>`);
+        box.innerHTML = `<div class="ed-empty">Wybierz spektakl w zakładce SPEKTAKLE.</div>`;
         return;
     }
     if (!ED.spektakl.sceny.length) {
-        box.insertAdjacentHTML('beforeend', `<div class="ed-empty">Ten spektakl nie ma jeszcze scen.</div>`);
+        box.innerHTML = `<div class="ed-empty">Ten spektakl nie ma jeszcze scen.</div>`;
+        if (ED.tryb === 'edytuj') dodajPrzyciskNowaScena(box);
         return;
     }
 
     ED.spektakl.sceny.forEach((sc, i) => {
         const d = document.createElement('div');
-        d.className = 'ed-scena' + (ED.idxSceny === i ? ' wybrana' : '');
-        d.innerHTML = `
-            <div class="ed-scena-c">
-                <div class="ed-scena-n">${sc.nazwa} ${sc.opis || ''}</div>
-                <div class="ed-scena-o">${sc.gasi ? 'CIEMNOŚĆ' : sc.kroki.length + ' kroków'}</div>
-            </div>
-            <span class="ed-scena-t">${sc.czas || '--:--'}</span>
-            <button class="ed-edit" title="edytuj scenę">✎</button>
-            <button class="ed-x" title="usuń">×</button>`;
+        d.className = 'btn btn-scene'
+            + (ED.idxSceny === i ? ' active' : '')
+            + (ED.tryb === 'edytuj' ? ' w-edycji' : '');
+        d.dataset.sceneId = i + 1;
+        d.dataset.idx = i;
+        d.draggable = (ED.tryb === 'edytuj');
 
-        // klik w wiersz = wejscie w edycje tej sceny
-        d.onclick = e => {
-            if (e.target.classList.contains('ed-x') || e.target.classList.contains('ed-edit')) return;
-            wejdzWEdycje(i);
-            renderListaScen();
-            renderEdytorSceny();
+        d.innerHTML = `<div class="btn-content">
+                <span class="btn-main">${sc.nazwa} ${sc.opis || ''}</span>
+                <span class="btn-sub">${sc.gasi ? 'CIEMNOŚĆ' : sc.kroki.length + ' kroków'}</span>
+            </div>
+            <input type="text" class="time-input" placeholder="--:--" value="${sc.czas || ''}"
+                   onclick="event.stopPropagation()">`;
+
+        const inp = d.querySelector('.time-input');
+        inp.onchange = () => {
+            sc.czas = inp.value;
+            if (ED.tryb === 'edytuj') renderEdytorSceny();
         };
-        d.querySelector('.ed-edit').onclick = e => {
-            e.stopPropagation();
-            wejdzWEdycje(i);
-            renderListaScen();
-            renderEdytorSceny();
-        };
-        d.querySelector('.ed-x').onclick = e => {
-            e.stopPropagation();
-            if (!confirm(`Usunąć scenę "${sc.nazwa} ${sc.opis || ''}"?`)) return;
-            ED.spektakl.sceny.splice(i, 1);
-            if (ED.idxSceny >= ED.spektakl.sceny.length) { ED.idxSceny = null; ED.trybEdycji = false; }
-            renderListaScen();
-            renderEdytorSceny();
-            renderScenes();
-        };
+        // w trybie GRAJ czas nie jest edytowalny (klik = zagraj)
+        inp.readOnly = (ED.tryb !== 'edytuj');
+
+        if (ED.tryb === 'graj') {
+            d.onclick = e => {
+                if (e.target.tagName === 'INPUT') return;
+                sendScene(i + 1);
+                podswietlScene(i);
+            };
+        } else {
+            // tryb EDYCJI: klik = otwórz scenę w edytorze
+            d.onclick = e => {
+                if (e.target.tagName === 'INPUT') return;
+                otworzSceneWEdycji(i);
+            };
+            // drag & drop
+            d.ondragstart = e => {
+                ED.przeciagany = i;
+                d.classList.add('przeciagany');
+                e.dataTransfer.effectAllowed = 'move';
+            };
+            d.ondragend = () => {
+                d.classList.remove('przeciagany');
+                ED.przeciagany = null;
+                document.querySelectorAll('.btn-scene').forEach(x =>
+                    x.classList.remove('nad-scena'));
+            };
+            d.ondragover = e => {
+                if (ED.przeciagny === null) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                d.classList.add('nad-scena');
+            };
+            d.ondragleave = () => d.classList.remove('nad-scena');
+            d.ondrop = e => {
+                e.preventDefault();
+                d.classList.remove('nad-scena');
+                if (ED.przeciagany === null) return;
+                przeniesScene(ED.przeciagany, i);
+            };
+        }
+
         box.appendChild(d);
     });
+
+    if (ED.tryb === 'edytuj') dodajPrzyciskNowaScena(box);
 }
 
+let podswietlonyIdx = null;
+function podswietlScene(i) {
+    podswietlonyIdx = i;
+    document.querySelectorAll('.btn-scene').forEach(b =>
+        b.classList.toggle('active', +b.dataset.idx === i));
+}
+
+function dodajPrzyciskNowaScena(box) {
+    const b = document.createElement('button');
+    b.className = 'ed-nowy';
+    b.style.marginTop = '10px';
+    b.textContent = '+ DODAJ SCENĘ';
+    b.onclick = nowaScenaEd;
+    box.appendChild(b);
+}
+
+/* ========================================================== DRAG & DROP */
+function przeniesScene(z, na) {
+    if (z === na) return;
+    const sceny = ED.spektakl.sceny;
+    const [przenoszona] = sceny.splice(z, 1);
+    sceny.splice(na, 0, przenoszona);
+    ED.idxSceny = na;
+    renderListaScen();
+    renderEdytorSceny();
+    renderScenes();
+}
+
+/* ========================================================== NOWA SCENA */
 function nowaScenaEd() {
     if (!ED.spektakl) return;
     const n = prompt('Numer sceny (np. 1.0):', (ED.spektakl.sceny.length + 1) + '.0');
@@ -591,51 +651,63 @@ function nowaScenaEd() {
 
     ED.spektakl.sceny.push(sc);
     ED.idxSceny = ED.spektakl.sceny.length - 1;
+    ustawTryb('edytuj');
     renderListaScen();
-    przelaczPrawa('edycja');
     renderEdytorSceny();
     renderScenes();
 }
 
-/* ------------------------------------------------------------------ EDYTOR SCENY (prawa) */
+/* ========================================================== OTWÓRZ SCENĘ W EDYCJI */
+function otworzSceneWEdycji(i) {
+    ED.idxSceny = i;
+    przelaczPrawa('edycja');
+    renderListaScen();
+    renderEdytorSceny();
+}
+
+/* ========================================================== EDYTOR SCENY (prawa) */
 function renderEdytorSceny() {
     const box = $id('editor-detale');
     if (!box) return;
     box.innerHTML = '';
 
+    const info = $id('ed-scena-info');
+    if (info) info.textContent = '';
+
     if (!ED.spektakl) {
-        box.innerHTML = `<div class="ed-empty" style="padding:30px 20px;line-height:1.9;">
-            <div style="font-size:1.5em;color:#3498db;font-weight:900;margin-bottom:10px;">EDYCJA ŚWIATEŁ</div>
-            Wybierz spektakl w zakładce <b>SPEKTAKLE</b>.
-        </div>`;
+        box.innerHTML = pustyEkran('Wybierz spektakl w zakładce SPEKTAKLE.');
         return;
     }
-    if (!ED.trybEdycji || ED.idxSceny === null || !ED.spektakl.sceny[ED.idxSceny]) {
-        box.innerHTML = `<div class="ed-empty" style="padding:30px 20px;line-height:1.9;">
-            <div style="font-size:1.5em;color:#3498db;font-weight:900;margin-bottom:10px;">EDYTOR ŚWIATEŁ</div>
+
+    if (ED.tryb !== 'edytuj') {
+        box.innerHTML = pustyEkran(`
+            Naciśnij <b style="color:#2ecc71;">✎ EDYTUJ</b> nad listą scen,<br>
+            żeby edytować oświetlenie.`);
+        return;
+    }
+
+    if (ED.idxSceny === null || !ED.spektakl.sceny[ED.idxSceny]) {
+        box.innerHTML = pustyEkran(`
             Spektakl: <b style="color:#2ecc71;">${ED.spektakl.nazwa}</b><br>
-            Scen: <b>${ED.spektakl.sceny.length}</b><br><br>
-            <span style="color:#f39c12;">← Kliknij scenę na liście „ŚWIATŁA"</span>,<br>
-            żeby wejść w edycję.
-        </div>`;
+            <span style="color:#f39c12;">← Kliknij scenę na liście po lewej</span>`);
         return;
     }
 
     const sc = ED.spektakl.sceny[ED.idxSceny];
+    if (info) info.textContent = `${sc.nazwa} ${sc.opis || ''}`;
 
-    /* --- pola podstawowe --- */
+    /* pola podstawowe */
     const pole = (lab, val, onch) => {
         const d = document.createElement('div');
         d.innerHTML = `<div class="ed-label">${lab}</div>
-                       <input class="ed-pole" value="${(val || '').replace(/"/g, '&quot;')}">`;
-        d.querySelector('input').onchange = e => { onch(e.target.value); };
+                       <input class="ed-pole" value="${String(val || '').replace(/"/g, '&quot;')}">`;
+        d.querySelector('input').onchange = e => onch(e.target.value);
         return d;
     };
-    box.appendChild(pole('NUMER / NAZWA', sc.nazwa, v => { sc.nazwa = v; renderListaScen(); }));
-    box.appendChild(pole('OPIS', sc.opis, v => { sc.opis = v; renderListaScen(); }));
+    box.appendChild(pole('NUMER / NAZWA', sc.nazwa, v => { sc.nazwa = v; renderListaScen(); renderScenes(); }));
+    box.appendChild(pole('OPIS', sc.opis, v => { sc.opis = v; renderListaScen(); renderScenes(); }));
     box.appendChild(pole('CZAS DLA OPERATORA (mm:ss)', sc.czas, v => { sc.czas = v; renderListaScen(); renderScenes(); }));
 
-    /* --- scena typu CIEMNOŚĆ --- */
     if (sc.gasi) {
         box.insertAdjacentHTML('beforeend',
             `<div class="ed-uwaga">SCENA TYPU „CIEMNOŚĆ" — gasi wszystko (stopAll).</div>`);
@@ -643,13 +715,9 @@ function renderEdytorSceny() {
     }
 
     box.insertAdjacentHTML('beforeend', `<div class="ed-label">KROKI</div>`);
-
-    // krok 1 nie ma zwłoki (nie ma przed nim przejścia)
     if (sc.kroki.length) sc.kroki[0].czasS = 0;
 
     sc.kroki.forEach((k, ki) => {
-
-        /* --- wiersz zwłoki PRZED krokiem (poza pierwszym) --- */
         if (ki > 0) {
             const zw = document.createElement('div');
             zw.className = 'ed-zwloka';
@@ -661,7 +729,6 @@ function renderEdytorSceny() {
             box.appendChild(zw);
         }
 
-        /* --- krok --- */
         const d = document.createElement('div');
         d.className = 'ed-krok';
         d.innerHTML = `<div class="ed-krok-head">
@@ -689,15 +756,14 @@ function renderEdytorSceny() {
         const gas = document.createElement('button');
         gas.className = 'ed-add ed-add-gas';
         gas.textContent = '■ WYGAŚ';
-        gas.title = 'Dodaj WYGAŚ WSZYSTKO (stopAll) do tego kroku';
-        gas.onclick = () => dodajGas(ki);
+        gas.title = 'WYGAŚ WSZYSTKO (stopAll)';
+        gas.onclick = () => { k.akcje.push(akcjaGas()); renderEdytorSceny(); };
         addRow.appendChild(gas);
 
         d.appendChild(addRow);
         box.appendChild(d);
     });
 
-    /* --- przyciski pod krokami --- */
     const foot = document.createElement('div');
     foot.className = 'ed-head';
     foot.style.marginTop = '8px';
@@ -711,6 +777,12 @@ function renderEdytorSceny() {
                        <button style="background:#e67e22;border-color:#e67e22;"
                           onclick="testSceny()">▶ TEST</button>`;
     box.appendChild(foot2);
+}
+
+function pustyEkran(txt) {
+    return `<div class="ed-empty" style="padding:30px 20px;line-height:1.9;">
+        <div style="font-size:1.5em;color:#3498db;font-weight:900;margin-bottom:10px;">EDYTOR ŚWIATEŁ</div>
+        ${txt}</div>`;
 }
 
 function dodajKrok() {
@@ -730,12 +802,6 @@ function usunKrok(ki) {
     renderListaScen();
 }
 
-function dodajGas(krokIdx) {
-    if (ED.idxSceny === null) return;
-    ED.spektakl.sceny[ED.idxSceny].kroki[krokIdx].akcje.push(akcjaGas());
-    renderEdytorSceny();
-}
-
 function RenderAkcjaHTML(a, ki, ai) {
     const el = document.createElement('div');
     el.className = 'ed-akcja ' + a.typ;
@@ -745,8 +811,7 @@ function RenderAkcjaHTML(a, ki, ai) {
         txt = `<span class="ed-tag gas">STOP</span> <b>WYGAŚ WSZYSTKO</b>
                <small>(master + slave + DMX)</small>`;
     } else if (a.typ === 'onoff') {
-        txt = `<span class="ed-tag onoff">ON/OFF</span> L${a.lampa}
-               <b>${a.on ? 'ON' : 'OFF'}</b>`;
+        txt = `<span class="ed-tag onoff">ON/OFF</span> L${a.lampa} <b>${a.on ? 'ON' : 'OFF'}</b>`;
     } else if (a.typ === 'dim') {
         txt = `<span class="ed-tag dim">DIM</span> L${a.lampa}
                <b>${a.start} → ${a.koniec}</b> w ${a.czasS} s`;
@@ -768,15 +833,15 @@ function RenderAkcjaHTML(a, ki, ai) {
     return el;
 }
 
-/* ------------------------------------------------------------------ MODAL AKCJI */
+/* ========================================================== MODAL AKCJI */
 function otworzModal(krokIdx) {
     ED.krokIdx = krokIdx;
     ED.seq = null;
 
     const sel = $id('sel-lamp');
-    sel.innerHTML = `<option value="0">${LAMPA_GAS.label}</option>`
+    sel.innerHTML = `<option value="0">WYGAŚ WSZYSTKO</option>`
         + LAMPY.map(l => `<option value="${l.nr}">${l.label}</option>`).join('');
-    sel.value = 10;
+    sel.value = '10';
 
     $id('akcja-overlay').style.display = 'flex';
     onLampaChange();
@@ -793,6 +858,7 @@ function onLampaChange() {
     if (nr === 0) { $id('gas-info').style.display = 'flex'; return; }
 
     const l = lampa(nr);
+    if (!l) return;
     if (l.typ === 'onoff') {
         $id('form-onoff').style.display = 'block';
     } else if (l.typ === 'dim') {
@@ -922,6 +988,7 @@ function zapiszAkcje() {
     }
 
     const l = lampa(nr);
+    if (!l) return;
     let akcja = null;
 
     if (l.typ === 'onoff') {
@@ -947,13 +1014,12 @@ function zapiszAkcje() {
         akcja = { lampa: bus, typ: 'dmx', typLampy: typ.id, adres: addr, seq };
     }
 
-    if (!akcja) return;
     krok.akcje.push(akcja);
     zamknijModal();
     renderEdytorSceny();
 }
 
-/* ------------------------------------------------------------------ WYKONANIE */
+/* ========================================================== WYKONANIE */
 let KOLEJKA = [], kolejkaBusy = false;
 
 function UruchomScene(sp, idx) {
@@ -973,9 +1039,7 @@ function przetwarzajKolejke() {
     kolejkaBusy = true;
     const odstep = Math.max(10, (item.krok.czasS || 0) * 1000);
     setTimeout(() => {
-        (item.krok.akcje || []).forEach(a => {
-            if (a.typ === 'gas') Blackout();
-        });
+        (item.krok.akcje || []).forEach(a => { if (a.typ === 'gas') Blackout(); });
         kolejkaBusy = false;
         przetwarzajKolejke();
     }, odstep);
@@ -989,7 +1053,7 @@ function testSceny() {
     pokazEspNow();
 }
 
-/* ------------------------------------------------------------------ ESP-NOW */
+/* ========================================================== ESP-NOW */
 function pokazEspNow() {
     $id('esp-overlay').style.display = 'flex';
     generujEspNow();
@@ -1079,7 +1143,7 @@ function generujEspNow() {
     box.appendChild(linia(`— ${sc.kroki.length} krok(ów), ~${suma / 1000} s przejść —`, 'info'));
 }
 
-/* ------------------------------------------------------------------ START */
+/* ========================================================== START */
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.tab[data-tab]').forEach(t => {
         t.onclick = () => przelaczZakladke(t.dataset.tab);
@@ -1089,12 +1153,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     ED.spektakl = BIBLIOTEKA[0];
-    ED.trybEdycji = false;
     renderSpektakle();
-    renderEdytorSceny();
+    ustawTryb('graj');
     renderScenes();
-
-    // zakladka EDYTOR SWIATEL jest domyslnie ukryta (pojawia sie w trybie edycji)
-    const tab = document.getElementById('tab-edycja');
-    if (tab) tab.style.display = 'none';
 });

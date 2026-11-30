@@ -42,20 +42,22 @@ for (const f of ['data.js','script.js'])
   vm.runInContext(fs.readFileSync(f,'utf8'), ctx, {filename:f});
 
 // --- RENDER ---
-vm.runInContext("ED.spektakl = BIBLIOTEKA[0]; renderListaScen(); wejdzWEdycje(5); renderListaScen(); renderEdytorSceny();", ctx);
+vm.runInContext("ED.spektakl = BIBLIOTEKA[0]; ustawTryb('edytuj'); renderListaScen();", ctx);
 
-function zbierz(el){  // rekurencyjnie: caly tekst drzewa
+function check(name, cond){ console.log((cond?'✅ ':'❌ ')+name); if(!cond) process.exitCode=1; }
+
+function zbierz(el){
   if(!el) return '';
   let t = (el._html||'') + (el._text||'') + ' ';
   t += (el.children||[]).map(zbierz).join(' ');
   return t;
 }
-const lista = zbierz(store["edytor-container"]);
+const lista  = zbierz(store['lista-scen']);
+
+vm.runInContext("otworzSceneWEdycji(5);", ctx);
 const detale = zbierz(store['editor-detale']);
 
-function check(name, cond){ console.log((cond?'✅ ':'❌ ')+name); if(!cond) process.exitCode=1; }
-
-check('lista scen ma >= 22 pozycje', store['edytor-container'].children.length >= 22);
+check('lista scen ma >= 22 pozycje', store['lista-scen'].children.length >= 22);
 check('w liscie jest UPADEK', lista.includes('UPADEK'));
 check('detale maja pole NAZWA', detale.includes('NUMER / NAZWA'));
 check('detale maja KROKI', detale.includes('KROKI'));
@@ -74,20 +76,41 @@ check('ESP: sa pakiety target', esp.includes('target:'));
 console.log('\n--- tryb edycji ---');
 function chk(n,c){ console.log((c?'✅ ':'❌ ')+n); if(!c) process.exitCode=1; }
 
-vm.runInContext("ED.trybEdycji=false; ED.idxSceny=null; renderEdytorSceny();", ctx);
+vm.runInContext("ustawTryb('graj'); renderEdytorSceny();", ctx);
 let d = zbierz(store['editor-detale']);
-chk('bez trybu: komunikat "Kliknij scenę"', d.includes('Kliknij scenę'));
+chk('bez trybu: komunikat o trybie EDYTUJ', d.includes('EDYTUJ'));
 
-vm.runInContext("wejdzWEdycje(5); renderEdytorSceny();", ctx);
+vm.runInContext("ustawTryb('edytuj'); otworzSceneWEdycji(5);", ctx);
 d = zbierz(store['editor-detale']);
 chk('po wejściu: pole NUMER / NAZWA', d.includes('NUMER / NAZWA'));
 chk('po wejściu: KROKI', d.includes('KROKI'));
 
-vm.runInContext("wyjdzZEdycji();", ctx);
-chk('po wyjściu: trybEdycji=false', vm.runInContext("ED.trybEdycji", ctx) === false);
+vm.runInContext("ustawTryb('graj');", ctx);
+chk('po wyjściu: tryb=graj', vm.runInContext("ED.tryb", ctx) === 'graj');
 
 // zakladka EDYTOR ukryta poza trybem
-vm.runInContext("const t=document.getElementById('tab-edycja'); t.style.display='none';", ctx);
-chk('zakladka EDYTOR ukryta', store['tab-edycja'].style.display === 'none');
-vm.runInContext("wejdzWEdycje(1);", ctx);
-chk('zakladka EDYTOR widoczna', store['tab-edycja'].style.display !== 'none');
+// zakladka EDYTOR SWIATEL jest ZAWSZE widoczna
+const html = fs.readFileSync('index.html','utf8');
+chk('zakladka EDYTOR SWIATEL istnieje', html.includes('EDYTOR ŚWIATEŁ'));
+chk('brak display:none na zakladce', !/id="tab-edycja"\s+style="display:none;"/.test(html));
+chk('pasek GRAJ/EDYTUJ', html.includes('btn-graj') && html.includes('btn-edytuj'));
+
+/* --- drag & drop + WYGAŚ WSZYSTKO --- */
+console.log('\n--- drag&drop + WYGAŚ ---');
+(function(){ const s=fs.readFileSync('script.js','utf8');
+  chk('drag&drop: draggable', s.includes("d.draggable"));
+  chk('drag&drop: ondragstart', s.includes('ondragstart'));
+  chk('drag&drop: ondrop', s.includes('ondrop'));
+  chk('drag&drop: przeniesScene', s.includes('function przeniesScene'));
+  chk('WYGAŚ w liscie lamp', s.includes('WYGAŚ WSZYSTKO</option>'));
+  chk('przycisk + DODAJ SCENĘ', s.includes('DODAJ SCENĘ'));
+})();
+
+// test kolejnosci po przeniesieniu
+vm.runInContext("ED.spektakl = BIBLIOTEKA[0]; ED.tryb='edytuj';", ctx);
+const przed = vm.runInContext("ED.spektakl.sceny.map(s=>s.opis).join(',')", ctx);
+vm.runInContext("przeniesScene(0, 2)", ctx);
+const po = vm.runInContext("ED.spektakl.sceny.map(s=>s.opis).join(',')", ctx);
+chk('przeniesScene zmienia kolejnosc', przed !== po);
+chk('przeniesiona scena jest na miejscu 3', 
+    vm.runInContext("ED.spektakl.sceny[2].opis", ctx) === 'UPADEK');
