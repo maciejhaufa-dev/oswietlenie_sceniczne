@@ -6,7 +6,8 @@ const el = () => ({
   style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){},contains(){return false}},
   innerHTML:'', textContent:'', value:'', children:[], parentNode:{appendChild(){}},
   appendChild(c){this.children.push(c);return c;}, querySelector(){return el();},
-  querySelectorAll(){return [];}, addEventListener(){}, removeChild(){}, onclick:null
+  querySelectorAll(){return [];}, insertAdjacentHTML(){}, addEventListener(){},
+  removeChild(){}, onclick:null
 });
 
 const store = {};
@@ -48,7 +49,8 @@ ok('dodajGas', ev("typeof dodajGas") === 'function');
 ok('Blackout', ev("typeof Blackout") === 'function');
 ok('generujEspNow', ev("typeof generujEspNow") === 'function');
 ok('przelaczZakladke', ev("typeof przelaczZakladke") === 'function');
-ok('renderEdytorDuzy', ev("typeof renderEdytorDuzy") === 'function');
+ok('renderEdytorSceny', ev("typeof renderEdytorSceny") === 'function');
+ok('przelaczPrawa', ev("typeof przelaczPrawa") === 'function');
 
 let bad=0;
 t.forEach(([n,c])=>{ if(!c){console.log('❌ '+n); bad++;} });

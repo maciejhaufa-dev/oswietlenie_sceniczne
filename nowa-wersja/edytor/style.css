@@ -207,278 +207,266 @@ iframe { width: 100%; height: 100%; border: none; }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: #000; }
 ::-webkit-scrollbar-thumb { background: #444; }
+
 /* ==========================================================================
-   EDYTOR SCEN — zakładki w panelu ŚWIATŁA (dopisek, nie zmiana układu)
+   EDYTOR NO-CODE — style dopisane do oryginalnego style.css
+   Paleta z oryginału: #000, #1a1a1a, #222, #333, #3498db, #f39c12, #e74c3c
    ========================================================================== */
 
+/* ---------------------------------------------------------- ZAKŁADKI */
 .panel-header .tabs { display: flex; gap: 2px; }
 .panel-header .tab {
-    background: #222; color: #888; border: 1px solid #333; border-bottom: none;
-    padding: 4px 12px; font-size: 0.8em; font-weight: 900; cursor: pointer;
-    text-transform: uppercase; letter-spacing: 0.5px;
+    background: #222; color: #888; border: 1px solid #333;
+    padding: 4px 10px; font-size: 0.75em; font-weight: 900; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.5px; font-family: inherit;
 }
-.panel-header .tab:hover { color: #fff; }
+.panel-header .tab:hover { color: #fff; background: #2c2c2c; }
 .panel-header .tab.active { background: #3498db; color: #fff; border-color: #3498db; }
+.panel-header .tab[data-rtab="edycja"].active { background: #16a085; border-color: #16a085; }
 
-.tab-pane { display: none; }
+.tab-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
 .tab-pane.active { display: block; }
 
-/* --- SPEKTAKLE --- */
+/* ---------------------------------------------------------- PRAWA KOLUMNA */
+.col-right {
+    flex: 1; display: flex; flex-direction: column;
+    background: #0a0a0a; overflow: hidden; min-width: 0;
+}
+.col-right .panel-header {
+    display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+}
+.col-right .panel-header .tabs { flex: 1; }
+
+.right-pane { display: none; flex: 1; min-height: 0; overflow: hidden; }
+.right-pane.active { display: flex; flex-direction: column; }
+
+#pane-edycja { background: #0a0a0a; }
+#pane-pdf .pdf-viewer { flex: 1; min-height: 0; position: relative; }
+#pane-pdf iframe { width: 100%; height: 100%; border: none; }
+
+#editor-detale {
+    flex: 1; overflow-y: auto; padding: 10px 12px; min-height: 0;
+}
+
+/* ---------------------------------------------------------- LISTA SPEKTAKLI */
 .sp-row {
     display: flex; align-items: center; gap: 8px; background: #111;
     border: 1px solid #333; border-left: 4px solid #3498db;
     padding: 8px; margin-bottom: 5px;
 }
-.sp-row.aktualny { border-left-color: #2ecc71; background: #14251a; }
+.sp-row.aktualny { border-left-color: #2ecc71; background: #0e1a12; }
 .sp-info { flex: 1; min-width: 0; }
-.sp-name { font-weight: 900; font-size: 0.95em; text-transform: uppercase; }
-.sp-meta { font-size: 0.75em; color: #888; }
+.sp-name { font-weight: 900; font-size: 0.9em; text-transform: uppercase; }
+.sp-meta { font-size: 0.72em; color: #888; }
 .sp-btn {
-    background: #2980b9; color: #fff; border: none; padding: 6px 10px;
-    font-weight: 900; font-size: 0.8em; cursor: pointer; text-transform: uppercase;
+    background: #2980b9; color: #fff; border: none; padding: 6px 9px;
+    font-weight: 900; font-size: 0.75em; cursor: pointer; text-transform: uppercase;
+    font-family: inherit; white-space: nowrap;
 }
 .sp-btn.zielony { background: #27ae60; }
+
 .ed-nowy {
     width: 100%; background: #27ae60; color: #fff; border: none; padding: 10px;
-    font-weight: 900; font-size: 0.9em; cursor: pointer; text-transform: uppercase;
-    margin-top: 8px;
+    font-weight: 900; font-size: 0.85em; cursor: pointer; text-transform: uppercase;
+    margin-top: 8px; font-family: inherit;
 }
 
-/* --- LISTA SCEN W EDYTORZE --- */
+/* ---------------------------------------------------------- LISTA SCEN (lewa) */
+.ed-head { display: flex; gap: 4px; margin-bottom: 8px; }
+.ed-head button {
+    flex: 1; background: #222; color: #fff; border: 1px solid #444;
+    padding: 7px; font-size: 0.75em; font-weight: 900; cursor: pointer;
+    text-transform: uppercase; font-family: inherit;
+}
+.ed-head button:hover { background: #3498db; border-color: #3498db; }
+.ed-head button.zapis { background: #27ae60; border-color: #2ecc71; }
+
 .ed-scena {
     display: flex; align-items: center; gap: 6px; background: #111;
     border: 1px solid #333; border-left: 4px solid #34495e;
     padding: 7px 8px; margin-bottom: 4px; cursor: pointer;
 }
 .ed-scena:hover { background: #1c1c1c; border-left-color: #3498db; }
+.ed-scena.wybrana { background: #12242f; border-left-color: #3498db; }
 .ed-scena-c { flex: 1; min-width: 0; }
-.ed-scena-n { font-weight: 900; font-size: 0.9em; text-transform: uppercase; }
-.ed-scena-o { font-size: 0.72em; color: #888; font-style: italic; }
-.ed-scena-t { color: #f39c12; font-family: monospace; font-weight: 900; font-size: 0.85em; }
-.ed-x { background: none; border: none; color: #666; font-size: 1.2em; cursor: pointer; padding: 0 4px; }
+.ed-scena-n { font-weight: 900; font-size: 0.85em; text-transform: uppercase; }
+.ed-scena-o { font-size: 0.7em; color: #888; font-style: italic; }
+.ed-scena-t { color: #f39c12; font-family: 'Courier New', monospace; font-weight: 900; font-size: 0.8em; }
+.ed-x {
+    background: none; border: none; color: #666; font-size: 1.15em;
+    cursor: pointer; padding: 0 4px; line-height: 1;
+}
 .ed-x:hover { color: #e74c3c; }
 
-.ed-head { display: flex; gap: 4px; margin-bottom: 8px; }
-.ed-head button {
-    flex: 1; background: #222; color: #fff; border: 1px solid #444;
-    padding: 7px; font-size: 0.78em; font-weight: 900; cursor: pointer; text-transform: uppercase;
-}
-.ed-head button:hover { background: #3498db; border-color: #3498db; }
-.ed-head button.zapis { background: #27ae60; border-color: #2ecc71; }
-
+/* ---------------------------------------------------------- EDYTOR SCENY (prawa) */
 .ed-pole {
-    width: 100%; background: #fff; color: #000; border: none; padding: 5px 7px;
-    font-family: monospace; font-weight: bold; font-size: 0.85em; margin-bottom: 5px;
+    width: 100%; background: #fff; color: #000; border: none; padding: 6px 8px;
+    font-family: 'Courier New', monospace; font-weight: bold; font-size: 0.85em;
+    margin-bottom: 6px;
 }
-.ed-label { font-size: 0.72em; color: #888; text-transform: uppercase; margin-bottom: 2px; }
+.ed-label {
+    font-size: 0.7em; color: #888; text-transform: uppercase;
+    margin: 8px 0 2px; letter-spacing: 0.5px;
+}
+.ed-uwaga {
+    color: #f39c12; font-size: 0.8em; padding: 10px; text-align: center;
+    border: 1px dashed #f39c12; margin: 8px 0;
+}
+.ed-empty { color: #667; font-size: 0.8em; font-style: italic; padding: 10px; text-align: center; }
 
-/* --- KROKI --- */
-.ed-krok { background: #0d0d0d; border: 1px solid #333; margin-bottom: 6px; padding: 6px; }
+.ed-krok { background: #0d0d0d; border: 1px solid #333; margin-bottom: 6px; padding: 7px; }
 .ed-krok-head {
-    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
-    border-bottom: 1px solid #222; padding-bottom: 5px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; border-bottom: 1px solid #222; padding-bottom: 5px;
 }
-.ed-krok-nr { font-size: 0.75em; font-weight: 900; color: #3498db; letter-spacing: 1px; }
-.ed-czas {
-    width: 52px; background: #f39c12; color: #000; border: none; padding: 3px 4px;
-    font-family: monospace; font-weight: 900; font-size: 0.85em; text-align: center;
-}
-.ed-krok-head .ed-x { margin-left: auto; }
+.ed-krok-nr { font-size: 0.72em; font-weight: 900; color: #3498db; letter-spacing: 1px; }
 
-/* --- AKCJE --- */
+/* zwłoka między krokami */
+.ed-zwloka {
+    display: flex; align-items: center; gap: 7px;
+    padding: 4px 8px; margin: 0 0 6px 14px;
+    border-left: 3px solid #f39c12;
+    background: linear-gradient(90deg, rgba(243,156,18,0.14), rgba(243,156,18,0.01));
+}
+.ed-zwloka-icon { color: #f39c12; font-size: 1em; line-height: 1; }
+.ed-zwloka-txt {
+    color: #c9a063; text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: bold; font-size: 0.7em;
+}
+.ed-czas {
+    width: 58px; background: #f39c12; color: #000; border: none; padding: 3px 4px;
+    font-family: 'Courier New', monospace; font-weight: 900; font-size: 0.85em;
+    text-align: center;
+}
+
+/* akcje */
 .ed-akcja {
     display: flex; align-items: flex-start; gap: 6px;
     background: #1a1a1a; border-left: 3px solid #555;
-    padding: 5px 7px; margin-bottom: 3px; font-size: 0.82em;
+    padding: 5px 7px; margin-bottom: 3px; font-size: 0.8em; color: #ddd;
 }
 .ed-akcja.onoff { border-left-color: #e67e22; }
 .ed-akcja.dim   { border-left-color: #9b59b6; }
 .ed-akcja.dmx   { border-left-color: #1abc9c; }
-.ed-akcja-txt { flex: 1; min-width: 0; line-height: 1.3; }
-.ed-akcja-txt small { color: #888; font-family: monospace; font-size: 0.9em; }
+.ed-akcja.gas   { border-left-color: #e74c3c; background: #1a0f0f; }
+.ed-akcja-txt { flex: 1; min-width: 0; line-height: 1.35; }
+.ed-akcja-txt small { color: #888; font-family: 'Courier New', monospace; font-size: 0.85em; }
+
 .ed-tag {
-    display: inline-block; font-size: 0.62em; font-weight: 900; padding: 1px 4px;
+    display: inline-block; font-size: 0.6em; font-weight: 900; padding: 1px 4px;
     margin-right: 4px; letter-spacing: 0.5px; vertical-align: middle;
 }
 .ed-tag.onoff { background: #e67e22; color: #000; }
 .ed-tag.dim   { background: #9b59b6; color: #fff; }
 .ed-tag.dmx   { background: #1abc9c; color: #000; }
+.ed-tag.gas   { background: #e74c3c; color: #fff; }
 
 .ed-add {
-    width: 100%; background: #222; color: #aaa; border: 1px dashed #444;
-    padding: 5px; font-size: 0.75em; font-weight: bold; cursor: pointer;
-    text-transform: uppercase; margin-top: 3px;
+    flex: 1; background: #222; color: #aaa; border: 1px dashed #444;
+    padding: 5px; font-size: 0.72em; font-weight: bold; cursor: pointer;
+    text-transform: uppercase; font-family: inherit;
 }
 .ed-add:hover { color: #fff; border-color: #3498db; }
-.ed-empty { color: #666; font-size: 0.78em; font-style: italic; padding: 8px; text-align: center; }
-.ed-uwaga { color: #f39c12; font-size: 0.75em; padding: 6px; text-align: center; }
+.ed-add-gas {
+    width: auto !important; background: #c0392b; color: #fff;
+    border: 1px solid #e74c3c; white-space: nowrap;
+}
+.ed-add-gas:hover { background: #e74c3c; }
 
-/* --- MODAL EDYTORA --- */
+/* ---------------------------------------------------------- MODAL */
 .ed-modal { width: 480px; max-height: 92vh; overflow-y: auto; }
 .ed-modal .modal-row { margin-bottom: 10px; }
-.ed-modal .modal-row select, .ed-modal .modal-row input[type=number], .ed-modal .modal-row input[type=text] {
-    background: #222; border: 1px solid #444; color: #fff; padding: 7px; width: 100%;
-    font-family: inherit; font-size: 0.9em;
+.ed-modal .modal-row select,
+.ed-modal .modal-row input[type=number],
+.ed-modal .modal-row input[type=text] {
+    background: #222; border: 1px solid #444; color: #fff; padding: 7px;
+    width: 100%; font-family: inherit; font-size: 0.9em;
 }
 .ed-modal .modal-row small { display: block; margin-top: 4px; font-size: 0.85em; }
-.ed-form { margin-bottom: 5px; }
 .ed-row3 { display: flex; gap: 8px; }
 .ed-row3 .modal-row { flex: 1; }
-.ed-row3 input { width: 100%; }
 
-.seg { display: flex; gap: 6px; }
+.seg { display: flex; gap: 6px; margin-bottom: 8px; }
 .seg-btn {
     flex: 1; background: #222; color: #888; border: 2px solid #333;
-    padding: 14px; font-weight: 900; font-size: 1.1em; cursor: pointer;
+    padding: 14px; font-weight: 900; font-size: 1.1em; cursor: pointer; font-family: inherit;
 }
 .seg-btn.active { background: #e67e22; color: #000; border-color: #e67e22; }
 
 .ed-preview {
     background: #111; border: 1px solid #333; padding: 7px 10px;
-    font-size: 0.85em; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.85em; display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 8px;
 }
 .ed-preview span { color: #2ecc71; font-weight: 900; font-size: 0.8em; letter-spacing: 1px; }
-.ed-preview b { font-family: monospace; font-size: 1em; }
+.ed-preview b { font-family: 'Courier New', monospace; font-size: 0.95em; }
 
 .ed-params { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.ed-param { width: 76px; }
-.ed-param label { font-size: 0.68em; color: #888; text-transform: uppercase; display: block; margin-bottom: 2px; }
-.ed-param input[type=number] { width: 100%; background: #222; border: 1px solid #444; color: #fff; padding: 5px; font-family: monospace; }
-.ed-param input[type=color] { width: 100%; height: 22px; padding: 0; border: 1px solid #444; background: none; }
+.ed-param { width: 74px; }
+.ed-param label {
+    font-size: 0.65em; color: #888; text-transform: uppercase;
+    display: block; margin-bottom: 2px;
+}
+.ed-param input[type=number] {
+    width: 100%; background: #222; border: 1px solid #444; color: #fff;
+    padding: 5px; font-family: 'Courier New', monospace;
+}
+.ed-param input[type=color] {
+    width: 100%; height: 22px; padding: 0; border: 1px solid #444; background: none;
+}
 
 .ed-btn-seq {
     width: 100%; background: #16a085; color: #fff; border: none; padding: 8px;
-    font-weight: 900; font-size: 0.8em; cursor: pointer; text-transform: uppercase;
-    margin-bottom: 8px;
+    font-weight: 900; font-size: 0.78em; cursor: pointer; text-transform: uppercase;
+    margin-bottom: 8px; font-family: inherit;
 }
 .ed-seq { background: #0d0d0d; border: 1px solid #1abc9c; padding: 8px; margin-bottom: 8px; }
-.ed-seq-head { font-size: 0.68em; color: #1abc9c; font-weight: 900; letter-spacing: 1px; margin-bottom: 6px; }
-.ed-seq-row { display: flex; align-items: flex-end; gap: 5px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px solid #222; }
-.ed-seq-nr { font-size: 0.65em; color: #888; width: 44px; padding-bottom: 6px; }
-.ed-seq-mini { font-size: 0.6em; color: #888; }
-.ed-seq-mini input {
-    width: 52px; display: block; background: #222; border: 1px solid #444;
-    color: #fff; padding: 3px; font-family: monospace; margin-top: 1px;
+.ed-seq-head {
+    font-size: 0.65em; color: #1abc9c; font-weight: 900;
+    letter-spacing: 1px; margin-bottom: 6px;
 }
-.ed-seq-mini.czas input { width: 56px; background: #f39c12; color: #000; font-weight: 900; }
+.ed-seq-row {
+    display: flex; align-items: flex-end; gap: 5px; flex-wrap: wrap;
+    padding: 4px 0; border-bottom: 1px solid #222;
+}
+.ed-seq-nr { font-size: 0.62em; color: #888; width: 42px; padding-bottom: 6px; }
+.ed-seq-mini { font-size: 0.58em; color: #888; }
+.ed-seq-mini input {
+    width: 50px; display: block; background: #222; border: 1px solid #444;
+    color: #fff; padding: 3px; font-family: 'Courier New', monospace; margin-top: 1px;
+}
+.ed-seq-mini.czas input {
+    width: 54px; background: #f39c12; color: #000; font-weight: 900;
+}
 
 .ok { color: #2ecc71; }
 .err { color: #e74c3c; font-weight: bold; }
 
-@media (max-width: 700px) {
-    .ed-modal { width: 95vw; }
-    .ed-row3 { flex-direction: column; }
-}
-
-/* ==========================================================================
-   DUZA KOLUMNA EDYTORA (w miejscu PDF) + PANEL ESP-NOW
-   ========================================================================== */
-
-.col-editor { flex: 1; background: #0a0a0a; position: relative; border-right: none; }
-
-.ed-main { flex: 1; display: flex; min-height: 0; position: relative; }
-
-.ed-detale {
-    flex: 1; overflow-y: auto; padding: 10px 12px;
-}
-
-/* przycisk ESP-NOW w nagłówku */
-.esp-btn {
-    background: #16a085; color: #fff; border: none; padding: 4px 10px;
-    font-size: 0.78em; font-weight: 900; cursor: pointer; text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.esp-btn:hover { background: #1abc9c; }
-.esp-btn.active { background: #e67e22; }
-
-/* okno kolejki */
-.esp-okno {
-    width: 42%; min-width: 320px; display: flex; flex-direction: column;
-    background: #06090c; border-left: 2px solid #16a085;
-}
-.esp-head {
-    display: flex; align-items: center; gap: 8px; padding: 7px 9px;
-    border-bottom: 1px solid #1abc9c; background: #0d1418;
-}
-.esp-head strong { font-size: 0.75em; color: #1abc9c; letter-spacing: 1px; }
-.esp-podpis { font-size: 0.68em; color: #6d7d8a; flex: 1; }
-.esp-x { background: none; border: none; color: #6d7d8a; font-size: 1.3em; cursor: pointer; padding: 0 4px; }
-.esp-x:hover { color: #e74c3c; }
-
+/* ---------------------------------------------------------- ESP-NOW */
+.esp-modal { width: 640px; }
 .esp-list {
-    flex: 1; overflow-y: auto; padding: 8px;
-    font-family: 'Courier New', monospace; font-size: 0.76em; line-height: 1.5;
+    background: #06090c; border: 1px solid #1abc9c; padding: 10px;
+    font-family: 'Courier New', monospace; font-size: 0.76em; line-height: 1.55;
+    max-height: 55vh; overflow-y: auto; margin-bottom: 12px;
 }
 .esp-linia { padding: 1px 0; color: #a9bcc9; white-space: pre-wrap; }
-.esp-linia.akcja-on { color: #e67e22; }
+.esp-linia.akcja-on  { color: #e67e22; }
 .esp-linia.akcja-off { color: #6d7d8a; }
 .esp-linia.akcja-dim { color: #b07cd8; }
 .esp-linia.akcja-dmx { color: #1abc9c; }
-.esp-linia.naglowek { color: #2ecc71; font-weight: 900; margin-top: 8px; border-top: 1px solid #1c2a33; padding-top: 5px; }
-.esp-linia.krok { color: #3498db; font-weight: bold; margin-top: 5px; }
-.esp-linia.czeka { color: #f39c12; font-style: italic; }
-.esp-linia.stop { color: #e74c3c; font-weight: 900; }
-.esp-linia.info { color: #55636e; font-style: italic; }
+.esp-linia.naglowek  { color: #2ecc71; font-weight: 900; margin-top: 8px; border-top: 1px solid #1c2a33; padding-top: 5px; }
+.esp-linia.krok      { color: #3498db; font-weight: bold; margin-top: 5px; }
+.esp-linia.czeka     { color: #f39c12; font-style: italic; }
+.esp-linia.stop      { color: #e74c3c; font-weight: 900; }
+.esp-linia.info      { color: #55636e; font-style: italic; }
 
-/* siatka dwoch kolumn w duzym widoku */
-.ed-siatka { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ed-szeroki { grid-column: 1 / -1; }
-
-@media (max-width: 1100px) {
-    .ed-siatka { grid-template-columns: 1fr; }
-    .esp-okno { width: 100%; min-width: 0; position: absolute; inset: 0; z-index: 20; }
+/* ---------------------------------------------------------- MOBILE */
+@media (max-width: 820px) {
+    .dashboard-top { grid-template-columns: 1fr; }
+    .main-content { flex-direction: column; }
+    .col-lights { flex: 0 0 42% !important; border-right: none; border-bottom: 1px solid #222; }
+    .col-right { flex: 1; }
+    .resizer { display: none; }
+    .ed-modal, .esp-modal { width: 95vw; }
+    .ed-row3 { flex-direction: column; }
 }
-
-/* akcja WYGAŚ WSZYSTKO */
-.ed-akcja.gas { border-left-color: #e74c3c; background: #1e0f0f; }
-.ed-tag.gas { background: #e74c3c; color: #fff; }
-.ed-add-gas { width: auto !important; background: #c0392b; color: #fff; border: 1px solid #e74c3c; white-space: nowrap; }
-.ed-add-gas:hover { background: #e74c3c; }
-
-/* ==========================================================================
-   WIERSZ ZWŁOKI CZASOWEJ — pomiędzy krokami
-   ========================================================================== */
-.ed-zwloka {
-    display: flex; align-items: center; gap: 7px;
-    padding: 3px 8px 3px 12px; margin: 0 0 5px 14px;
-    border-left: 3px solid #f39c12;
-    background: linear-gradient(90deg, rgba(243,156,18,0.14), rgba(243,156,18,0.02));
-    font-size: 0.76em;
-}
-.ed-zwloka-icon { color: #f39c12; font-size: 1.1em; line-height: 1; }
-.ed-zwloka-txt { color: #c9a063; text-transform: uppercase; letter-spacing: 0.6px; font-weight: bold; }
-.ed-zwloka .ed-czas { width: 56px; margin: 0; }
-.ed-zwloka .ed-czas::-webkit-outer-spin-button,
-.ed-zwloka .ed-czas::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-
-/* krok bez pola czasu w nagłówku */
-.ed-krok-head { justify-content: space-between; }
-.ed-krok-head .ed-krok-nr { flex: 1; }
-
-
-/* ==========================================================================
-   PRAWA KOLUMNA: dwie zakładki (edytor + PDF) w jednym miejscu
-   ========================================================================== */
-.col-right {
-    flex: 1; display: flex; flex-direction: column;
-    background: #0a0a0a; border-right: none; overflow: hidden;
-}
-.col-right .r-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.col-right .pdf-viewer { flex: 1; min-height: 0; }
-.col-right .pdf-viewer iframe { width: 100%; height: 100%; border: none; }
-
-/* nagłówek prawej kolumny: zakładki po lewej, PDF-btn po prawej */
-.col-right .panel-header { display: flex; align-items: center; gap: 10px; }
-.col-right .panel-header .tabs { flex: 1; }
-
-/* ed-main wypełnia zakładkę edycji */
-.col-right .ed-main { flex: 1; min-height: 0; }
-
-/* stara szerokość kolumny PDF nie obowiązuje */
-.col-pdf { display: none !important; }
-.col-editor { display: none !important; }
-
-
-/* aktywna zakładka prawej kolumny — wyraźniejsza */
-.col-right .tabs .tab.active { background: #3498db; color: #fff; border-color: #3498db; }
-.col-right .tabs .tab[data-rtab="edycja"].active { background: #16a085; border-color: #16a085; }
