@@ -58,6 +58,7 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
                     <input type="file" id="pdf-input" accept="application/pdf">
                 </div>
 
+                <div id="pane-stack">
                 <div id="pane-edycja" class="right-pane">
                     <div id="ed-pasek">
                         <span id="ed-tryb">EDYTOR ŚWIATEŁ</span>
@@ -73,6 +74,7 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
                         <iframe id="pdf-frame" src=""></iframe>
                     </div>
                 </div>
+                </div><!-- /pane-stack -->
             </div>
 
 '''
@@ -168,6 +170,13 @@ modale = '''    <!-- ================= MODAL: DODAJ AKCJE ================= -->
 
 assert modal_marker in html
 html = html.replace(modal_marker, modale)
+
+# --- cache-busting: dopisz wersje do CSS i JS ---
+import time as _t
+_v = str(int(_t.time()))
+html = html.replace('href="style.css"', f'href="style.css?v={_v}"')
+html = html.replace('src="script.js"',  f'src="script.js?v={_v}"')
+html = html.replace('src="data.js"',    f'src="data.js?v={_v}"')
 
 io.open('index.html', 'w', encoding='utf-8', newline='\n').write(html)
 

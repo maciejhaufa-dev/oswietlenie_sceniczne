@@ -42,14 +42,19 @@ function ustawTryb(tryb) {
     if (bGraj) bGraj.classList.toggle('active', tryb === 'graj');
     if (bEdyt) bEdyt.classList.toggle('active', tryb === 'edytuj');
 
+    // Lista scen jest ZAWSZE widoczna - zmienia sie tylko jej zachowanie
+    // (GRAJ: klik = odtworz; EDYTUJ: klik = pokaz parametry, drag&drop).
     if (tryb === 'edytuj') {
         przelaczPrawa('edycja');
     } else {
         ED.idxSceny = null;
         przelaczPrawa('pdf');
     }
+
+    // w kazdym trybie lista ma byc narysowana i widoczna
     renderListaScen();
     renderEdytorSceny();
+    renderScenes();
 }
 
 /* ========================================================== SPEKTAKLE */
@@ -725,7 +730,9 @@ function renderScenes() {
 }
 
 /* ========================================================== START */
-document.addEventListener('DOMContentLoaded', () => {
+function startEdytora() {
+    if (window.__edStarted) return;
+    window.__edStarted = true;
     document.querySelectorAll('.tab[data-tab]').forEach(t => {
         t.onclick = () => przelaczZakladke(t.dataset.tab);
     });
@@ -737,4 +744,10 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSpektakle();
     ustawTryb('graj');
     renderScenes();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startEdytora);
+} else {
+    startEdytora();   // skrypt zaladowany po DOM - start od razu
+}
