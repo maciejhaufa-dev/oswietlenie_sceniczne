@@ -628,20 +628,43 @@ function renderEdytorSceny(box) {
 
     box.innerHTML += `<div class="ed-label" style="margin-top:8px;">KROKI</div>`;
 
+    // Krok 1 nie ma zwloki (nie ma przed nim przejscia) — normalizujemy,
+    // zeby w danych nie zostala ukryta wartosc, ktorej nie da sie edytowac.
+    if (sc.kroki.length) sc.kroki[0].czasS = 0;
+
     sc.kroki.forEach((k, ki) => {
+
+        // ---- wiersz ZWLOKI: pojawia sie PRZED kazdym krokiem poza pierwszym ----
+        if (ki > 0) {
+            const zw = document.createElement('div');
+            zw.className = 'ed-zwloka';
+            zw.innerHTML = `
+                <span class="ed-zwloka-icon">⏱</span>
+                <span class="ed-zwloka-txt">zwłoka czasowa</span>
+                <input class="ed-czas" type="number" min="0" step="0.1" value="${k.czasS}"
+                       onchange="ED.spektakl.sceny[ED.idxSceny].kroki[${ki}].czasS=parseFloat(this.value)||0">
+                <span class="ed-zwloka-txt">s</span>`;
+            box.appendChild(zw);
+        }
+
+        // ---- wiersz KROKU ----
         const d = document.createElement('div');
         d.className = 'ed-krok';
         d.innerHTML = `
             <div class="ed-krok-head">
                 <span class="ed-krok-nr">KROK ${ki + 1}</span>
-                <span style="font-size:0.7em;color:#888;">czas</span>
-                <input class="ed-czas" type="number" min="0" step="0.1" value="${k.czasS}"
-                       onchange="ED.spektakl.sceny[ED.idxSceny].kroki[${ki}].czasS=parseFloat(this.value)||0">
-                <span style="font-size:0.7em;color:#888;">s</span>
-                <button class="ed-x" onclick="usunKrok(${ki})">×</button>
+                <button class="ed-x" onclick="usunKrok(${ki})" title="usuń krok">×</button>
             </div>`;
 
         k.akcje.forEach((a, ai) => d.appendChild(RenderAkcjaHTML(a, ki, ai)));
+
+        if (!k.akcje.length) {
+            const puste = document.createElement('div');
+            puste.className = 'ed-empty';
+            puste.style.padding = '4px';
+            puste.textContent = 'brak akcji';
+            d.appendChild(puste);
+        }
 
         const addRow = document.createElement('div');
         addRow.style.display = 'flex';
@@ -691,8 +714,16 @@ function testSceny() {
 }
 
 function usunKrok(ki) {
+    const kroki = ED.spektakl.sceny[ED.idxSceny].kroki;
     if (!confirm('Usunąć krok ' + (ki + 1) + '?')) return;
-    ED.spektakl.sceny[ED.idxSceny].kroki.splice(ki, 1);
+
+    // Zwloka nalezy do PRZEJSCIA W DANY KROK (czyli jest wlasnoscia tego kroku).
+    // Usuniecie kroku N zabiera jego zwloke, a zwloka nastepnego kroku zostaje bez zmian.
+    kroki.splice(ki, 1);
+
+    // po usunieciu krok 1 nie moze miec zwloki (nie ma przed nim przejscia)
+    if (kroki.length && kroki[0]) kroki[0].czasS = 0;
+
     renderEdytor(); renderEdytorDuzy(); generujEspNow();
 }
 
@@ -979,8 +1010,11 @@ function generujEspNow() {
     let suma = 0;
     sc.kroki.forEach((k, ki) => {
         if (ki > 0) {
-            suma += k.czasS * 1000;
-            box.appendChild(linia(`   ⏱  czekaj ${k.czasS} s`, 'czeka'));
+            suma += (k.czasS || 0) * 1000;
+            const ile = (k.czasS || 0);
+            box.appendChild(linia(
+                ile > 0 ? `   ⏱  ZWŁOKA ${ile} s  (przejście do kroku ${ki + 1})`
+                        : `   ⏱  ZWŁOKA 0 s  (natychmiast, min. 10 ms)` , 'czeka'));
         }
         box.appendChild(linia(`KROK ${ki + 1}`, 'krok'));
 
@@ -1033,7 +1067,8 @@ function generujEspNow() {
     });
 
     const ile = box.querySelectorAll('.esp-linia').length;
-    box.appendChild(linia(`— ${ile} linii, ~${suma / 1000} s trwania —`, 'info'));
+    const kroki = sc.kroki.length;
+    box.appendChild(linia(`— ${kroki} krok(ów), ${ile} linii, ~${suma / 1000} s przejść —`, 'info'));
 }
 
 /* ==========================================================================

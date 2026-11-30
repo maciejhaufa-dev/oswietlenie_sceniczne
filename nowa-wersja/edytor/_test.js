@@ -53,4 +53,35 @@ ok('renderEdytorDuzy', ev("typeof renderEdytorDuzy") === 'function');
 let bad=0;
 t.forEach(([n,c])=>{ if(!c){console.log('❌ '+n); bad++;} });
 console.log(bad? `${bad} błędów` : `✅ ${t.length}/${t.length} testów OK`);
-process.exit(bad?1:0);
+
+/* --- test struktury zwloki --- */
+console.log('\n--- test: zwloka miedzy krokami ---');
+let pass = 0, fail = 0;
+const chk = (n, c) => { c ? pass++ : (fail++, console.log('❌ ' + n)); };
+
+ev("ED.spektakl = BIBLIOTEKA[0]; ED.idxSceny = 5;");  // 3.1 SALON: 2 kroki
+
+// krok 1 nie ma zwloki, krok 2 ma czas 2s
+chk('krok1 czas=0',  ev("ED.spektakl.sceny[5].kroki[0].czasS") === 0);
+chk('krok2 czas=2',  ev("ED.spektakl.sceny[5].kroki[1].czasS") === 2);
+chk('2 kroki',       ev("ED.spektakl.sceny[5].kroki.length") === 2);
+
+// dodanie 3. kroku -> domyslnie 0
+ev("ED.spektakl.sceny[5].kroki.push(nowyKrok())");
+chk('nowy krok ma czas 0', ev("ED.spektakl.sceny[5].kroki[2].czasS") === 0);
+chk('3 kroki',             ev("ED.spektakl.sceny[5].kroki.length") === 3);
+
+// usuniecie kroku 2 -> zostaja 2 kroki, krok 1 zawsze bez zwloki
+ctx.confirm = () => true;
+ev("ED.spektakl.sceny[5].kroki[1].czasS = 3");
+ev("usunKrok(1)");
+chk('po usunieciu: 2 kroki',      ev("ED.spektakl.sceny[5].kroki.length") === 2);
+chk('krok1 bez zwloki (0s)',      ev("ED.spektakl.sceny[5].kroki[0].czasS") === 0);
+
+// usuniecie pierwszego kroku -> nowy pierwszy tez bez zwloki
+ev("ED.spektakl.sceny[5].kroki[1].czasS = 7");
+ev("usunKrok(0)");
+chk('nowy krok1 bez zwloki',      ev("ED.spektakl.sceny[5].kroki[0].czasS") === 0);
+
+console.log(fail === 0 ? `✅ ${pass}/${pass} testów zwloki OK` : `${fail} błędów`);
+process.exit(fail ? 1 : 0);

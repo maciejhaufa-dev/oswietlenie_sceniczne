@@ -434,3 +434,23 @@ iframe { width: 100%; height: 100%; border: none; }
 .ed-tag.gas { background: #e74c3c; color: #fff; }
 .ed-add-gas { width: auto !important; background: #c0392b; color: #fff; border: 1px solid #e74c3c; white-space: nowrap; }
 .ed-add-gas:hover { background: #e74c3c; }
+
+/* ==========================================================================
+   WIERSZ ZWŁOKI CZASOWEJ — pomiędzy krokami
+   ========================================================================== */
+.ed-zwloka {
+    display: flex; align-items: center; gap: 7px;
+    padding: 3px 8px 3px 12px; margin: 0 0 5px 14px;
+    border-left: 3px solid #f39c12;
+    background: linear-gradient(90deg, rgba(243,156,18,0.14), rgba(243,156,18,0.02));
+    font-size: 0.76em;
+}
+.ed-zwloka-icon { color: #f39c12; font-size: 1.1em; line-height: 1; }
+.ed-zwloka-txt { color: #c9a063; text-transform: uppercase; letter-spacing: 0.6px; font-weight: bold; }
+.ed-zwloka .ed-czas { width: 56px; margin: 0; }
+.ed-zwloka .ed-czas::-webkit-outer-spin-button,
+.ed-zwloka .ed-czas::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* krok bez pola czasu w nagłówku */
+.ed-krok-head { justify-content: space-between; }
+.ed-krok-head .ed-krok-nr { flex: 1; }
