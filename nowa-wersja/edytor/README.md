@@ -1,8 +1,13 @@
 # Edytor oświetlenia — prototyp
 
+```bash
+python3 nowa-wersja/edytor/serve.py     # podgląd na http://localhost:8000/
 ```
-python3 -m http.server 8000 --directory nowa-wersja/edytor
-```
+
+`serve.py` zamiast `http.server`, bo:
+- wysyła `Cache-Control: no-store` — przeglądarka nie poda starej wersji,
+- udaje API ESP32 (`/api/status`, `/api/scene`, `/api/skip`, `/api/reset`),
+  więc panel statusu i tryb GRAJ działają jak na urządzeniu.
 
 ## Ważne: nie edytuj plików wygenerowanych
 
