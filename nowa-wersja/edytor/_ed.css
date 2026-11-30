@@ -260,3 +260,31 @@
     .ed-modal, .esp-modal { width: 95vw; }
     .ed-row3 { flex-direction: column; }
 }
+
+/* pasek trybu edycji nad parametrami */
+#ed-pasek {
+    display: flex; align-items: center; gap: 10px;
+    background: #12242f; border-bottom: 1px solid #3498db;
+    padding: 6px 10px; flex: 0 0 auto;
+}
+#ed-tryb {
+    flex: 1; font-size: 0.72em; font-weight: 900; letter-spacing: 1px;
+    color: #3498db; text-transform: uppercase;
+}
+#btn-koniec {
+    background: #c0392b; color: #fff; border: none; padding: 5px 10px;
+    font-size: 0.7em; font-weight: 900; cursor: pointer; text-transform: uppercase;
+    font-family: inherit;
+}
+#btn-koniec:hover { background: #e74c3c; }
+
+/* przycisk edycji na liscie scen */
+.ed-edit {
+    background: #2980b9; color: #fff; border: none; width: 22px; height: 22px;
+    font-size: 0.72em; cursor: pointer; line-height: 1; flex: 0 0 auto;
+}
+.ed-edit:hover { background: #3498db; }
+
+/* ed-scena: uklad z dodatkowym przyciskiem */
+.ed-scena { gap: 5px; }
+.ed-scena-t { flex: 0 0 auto; }

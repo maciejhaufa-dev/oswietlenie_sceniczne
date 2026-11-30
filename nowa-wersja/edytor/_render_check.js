@@ -42,7 +42,7 @@ for (const f of ['data.js','script.js'])
   vm.runInContext(fs.readFileSync(f,'utf8'), ctx, {filename:f});
 
 // --- RENDER ---
-vm.runInContext("ED.spektakl = BIBLIOTEKA[0]; renderListaScen(); ED.idxSceny = 5; renderEdytorSceny();", ctx);
+vm.runInContext("ED.spektakl = BIBLIOTEKA[0]; renderListaScen(); wejdzWEdycje(5); renderListaScen(); renderEdytorSceny();", ctx);
 
 function zbierz(el){  // rekurencyjnie: caly tekst drzewa
   if(!el) return '';
@@ -50,7 +50,7 @@ function zbierz(el){  // rekurencyjnie: caly tekst drzewa
   t += (el.children||[]).map(zbierz).join(' ');
   return t;
 }
-const lista = zbierz(store['edytor-container']);
+const lista = zbierz(store["edytor-container"]);
 const detale = zbierz(store['editor-detale']);
 
 function check(name, cond){ console.log((cond?'✅ ':'❌ ')+name); if(!cond) process.exitCode=1; }
@@ -69,3 +69,25 @@ const esp = zbierz(store['esp-list']);
 check('ESP: jest SPEKTAKL', esp.includes('SPEKTAKL'));
 check('ESP: jest ZWŁOKA', esp.includes('ZWŁOKA'));
 check('ESP: sa pakiety target', esp.includes('target:'));
+
+/* --- test trybu edycji --- */
+console.log('\n--- tryb edycji ---');
+function chk(n,c){ console.log((c?'✅ ':'❌ ')+n); if(!c) process.exitCode=1; }
+
+vm.runInContext("ED.trybEdycji=false; ED.idxSceny=null; renderEdytorSceny();", ctx);
+let d = zbierz(store['editor-detale']);
+chk('bez trybu: komunikat "Kliknij scenę"', d.includes('Kliknij scenę'));
+
+vm.runInContext("wejdzWEdycje(5); renderEdytorSceny();", ctx);
+d = zbierz(store['editor-detale']);
+chk('po wejściu: pole NUMER / NAZWA', d.includes('NUMER / NAZWA'));
+chk('po wejściu: KROKI', d.includes('KROKI'));
+
+vm.runInContext("wyjdzZEdycji();", ctx);
+chk('po wyjściu: trybEdycji=false', vm.runInContext("ED.trybEdycji", ctx) === false);
+
+// zakladka EDYTOR ukryta poza trybem
+vm.runInContext("const t=document.getElementById('tab-edycja'); t.style.display='none';", ctx);
+chk('zakladka EDYTOR ukryta', store['tab-edycja'].style.display === 'none');
+vm.runInContext("wejdzWEdycje(1);", ctx);
+chk('zakladka EDYTOR widoczna', store['tab-edycja'].style.display !== 'none');

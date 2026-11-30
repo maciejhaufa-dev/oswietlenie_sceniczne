@@ -22,36 +22,32 @@ if end_marker not in html:
 i = html.index(start_marker)
 j = html.index(end_marker)
 
-nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: ZAKLADKI + LISTA ================= -->
+nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKTAKLE ================= -->
             <div class="column col-lights" id="col-lights">
                 <div class="panel-header">
                     <div class="tabs">
                         <button class="tab active" data-tab="graj">ŚWIATŁA</button>
                         <button class="tab" data-tab="spektakle">SPEKTAKLE</button>
-                        <button class="tab" data-tab="edytor">EDYTOR</button>
                     </div>
                 </div>
 
                 <div id="scenes-container" class="tab-pane active" data-pane="graj">
-                    <!-- sceny biezacego spektaklu - tryb grania -->
+                    <!-- sceny biezacego spektaklu -->
                 </div>
 
                 <div id="spektakle-container" class="tab-pane" data-pane="spektakle">
-                    <!-- lista spektakli -->
-                </div>
-
-                <div id="edytor-container" class="tab-pane" data-pane="edytor">
-                    <!-- lista scen do edycji -->
+                    <!-- wybor spektaklu -->
                 </div>
             </div>
 
             <div class="resizer" id="resizer-1"></div>
 
-            <!-- ================= PRAWA KOLUMNA: EDYCJA / PDF ================= -->
+            <!-- ================= PRAWA KOLUMNA: EDYTOR + PDF ================= -->
             <div class="column col-right" id="col-right">
                 <div class="panel-header">
                     <div class="tabs">
-                        <button class="tab" data-rtab="edycja">EDYCJA ŚWIATEŁ</button>
+                        <button class="tab" data-rtab="edycja" id="tab-edycja"
+                                style="display:none;">EDYTOR ŚWIATEŁ</button>
                         <button class="tab active" data-rtab="pdf">SCENARIUSZ (PDF)</button>
                     </div>
                     <label for="pdf-input" class="pdf-btn">📂 Otwórz PDF</label>
@@ -59,6 +55,10 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: ZAKLADKI + LIST
                 </div>
 
                 <div id="pane-edycja" class="right-pane">
+                    <div id="ed-pasek">
+                        <span id="ed-tryb">TRYB EDYCJI</span>
+                        <button id="btn-koniec" onclick="wyjdzZEdycji()">ZAKOŃCZ EDYCJĘ</button>
+                    </div>
                     <div id="editor-detale"></div>
                 </div>
 
@@ -69,6 +69,7 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: ZAKLADKI + LIST
                         <iframe id="pdf-frame" src=""></iframe>
                     </div>
                 </div>
+            </div>
             </div>
 
 '''

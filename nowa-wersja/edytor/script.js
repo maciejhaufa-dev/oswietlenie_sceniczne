@@ -402,31 +402,7 @@ function updateInfoBar(id, step) {
 
 function renderScenes() {
     const con = document.getElementById('scenes-container');
-    if (!con) return;
-    con.innerHTML = '';
-
-    // Lista scen w trybie GRANIA czyta z AKTYWNEGO SPEKTAKLU (edytor).
-    // Dzięki temu edytor i granie zawsze pokazują to samo.
-    if (typeof ED !== 'undefined' && ED && ED.spektakl) {
-        ED.spektakl.sceny.forEach((sc, i) => {
-            const d = document.createElement('div');
-            d.className = 'btn btn-scene';
-            d.dataset.sceneId = i + 1;
-            d.onclick = e => { if (e.target.tagName !== 'INPUT') sendScene(i + 1); };
-            d.innerHTML = `<div class="btn-content">
-                    <span class="last-active-dot"></span>
-                    <span class="btn-main">${sc.nazwa} ${sc.opis || ''}</span>
-                    <span class="btn-sub">${sc.gasi ? 'CIEMNOŚĆ' : sc.kroki.length + ' kroków'}</span>
-                </div>
-                <input type="text" class="time-input" placeholder="--:--" value="${sc.czas || ''}"
-                       onchange="ED.spektakl.sceny[${i}].czas=this.value"
-                       onclick="event.stopPropagation()">`;
-            con.appendChild(d);
-        });
-        updateActiveButtons();
-        return;
-    }
-
+    con.innerHTML='';
     scenes.forEach(s=>{
         if(s.id===0) return;
         const d=document.createElement('div'); 
@@ -455,7 +431,8 @@ function updateActiveButtons() {
    ale lista scen czyta z aktywnego spektaklu (ED.spektakl).
    ========================================================================== */
 
-let ED = { spektakl: null, idxSceny: null, krokIdx: null, akcjaIdx: null, seq: null };
+let ED = { spektakl: null, idxSceny: null, krokIdx: null, akcjaIdx: null, seq: null,
+           trybEdycji: false };
 
 const $id = x => document.getElementById(x);
 
@@ -467,10 +444,7 @@ function przelaczZakladke(nazwa) {
         p.classList.toggle('active', p.dataset.pane === nazwa));
 
     if (nazwa === 'spektakle') renderSpektakle();
-    if (nazwa === 'edytor') renderListaScen();
-
-    // w trybie EDYTOR prawa kolumna ma pokazywac edycje
-    if (nazwa === 'edytor') przelaczPrawa('edycja');
+    if (nazwa === 'graj') renderScenes();
 }
 
 /* ------------------------------------------------------------------ ZAKŁADKI PRAWE */
@@ -480,6 +454,25 @@ function przelaczPrawa(ktora) {
     document.querySelectorAll('.right-pane').forEach(p =>
         p.classList.toggle('active', p.id === 'pane-' + ktora));
     if (ktora === 'edycja') renderEdytorSceny();
+}
+
+/* ------------------------------------------------------------------ TRYB EDYCJI */
+function wejdzWEdycje(i) {
+    ED.trybEdycji = true;
+    ED.idxSceny = i;
+    const tab = document.getElementById('tab-edycja');
+    if (tab) tab.style.display = '';          // zakladka sie pojawia
+    przelaczPrawa('edycja');
+    renderScenes();                            // lista po lewej: zaznaczona scena
+}
+
+function wyjdzZEdycji() {
+    ED.trybEdycji = false;
+    ED.idxSceny = null;
+    const tab = document.getElementById('tab-edycja');
+    if (tab) tab.style.display = 'none';       // zakladka znika
+    przelaczPrawa('pdf');
+    renderScenes();
 }
 
 /* ------------------------------------------------------------------ SPEKTAKLE */
@@ -556,20 +549,27 @@ function renderListaScen() {
                 <div class="ed-scena-o">${sc.gasi ? 'CIEMNOŚĆ' : sc.kroki.length + ' kroków'}</div>
             </div>
             <span class="ed-scena-t">${sc.czas || '--:--'}</span>
+            <button class="ed-edit" title="edytuj scenę">✎</button>
             <button class="ed-x" title="usuń">×</button>`;
 
+        // klik w wiersz = wejscie w edycje tej sceny
         d.onclick = e => {
-            if (e.target.classList.contains('ed-x')) return;
-            ED.idxSceny = i;
+            if (e.target.classList.contains('ed-x') || e.target.classList.contains('ed-edit')) return;
+            wejdzWEdycje(i);
             renderListaScen();
-            przelaczPrawa('edycja');     // <- parametry sceny na wierzchu
+            renderEdytorSceny();
+        };
+        d.querySelector('.ed-edit').onclick = e => {
+            e.stopPropagation();
+            wejdzWEdycje(i);
+            renderListaScen();
             renderEdytorSceny();
         };
         d.querySelector('.ed-x').onclick = e => {
             e.stopPropagation();
             if (!confirm(`Usunąć scenę "${sc.nazwa} ${sc.opis || ''}"?`)) return;
             ED.spektakl.sceny.splice(i, 1);
-            if (ED.idxSceny >= ED.spektakl.sceny.length) ED.idxSceny = null;
+            if (ED.idxSceny >= ED.spektakl.sceny.length) { ED.idxSceny = null; ED.trybEdycji = false; }
             renderListaScen();
             renderEdytorSceny();
             renderScenes();
@@ -610,12 +610,13 @@ function renderEdytorSceny() {
         </div>`;
         return;
     }
-    if (ED.idxSceny === null || !ED.spektakl.sceny[ED.idxSceny]) {
+    if (!ED.trybEdycji || ED.idxSceny === null || !ED.spektakl.sceny[ED.idxSceny]) {
         box.innerHTML = `<div class="ed-empty" style="padding:30px 20px;line-height:1.9;">
-            <div style="font-size:1.5em;color:#3498db;font-weight:900;margin-bottom:10px;">EDYCJA ŚWIATEŁ</div>
+            <div style="font-size:1.5em;color:#3498db;font-weight:900;margin-bottom:10px;">EDYTOR ŚWIATEŁ</div>
             Spektakl: <b style="color:#2ecc71;">${ED.spektakl.nazwa}</b><br>
             Scen: <b>${ED.spektakl.sceny.length}</b><br><br>
-            <span style="color:#f39c12;">← Kliknij scenę na liście po lewej</span>
+            <span style="color:#f39c12;">← Kliknij scenę na liście „ŚWIATŁA"</span>,<br>
+            żeby wejść w edycję.
         </div>`;
         return;
     }
@@ -1088,8 +1089,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     ED.spektakl = BIBLIOTEKA[0];
+    ED.trybEdycji = false;
     renderSpektakle();
-    renderListaScen();
     renderEdytorSceny();
     renderScenes();
+
+    // zakladka EDYTOR SWIATEL jest domyslnie ukryta (pojawia sie w trybie edycji)
+    const tab = document.getElementById('tab-edycja');
+    if (tab) tab.style.display = 'none';
 });
