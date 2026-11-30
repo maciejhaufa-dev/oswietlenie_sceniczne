@@ -29,3 +29,7 @@ nagrania/*
 *.log
 *.csv
 *.pcap
+
+# --- lokalne testy silnika (artefakty) ---
+.sint/test_silnik
+.sint/inc/

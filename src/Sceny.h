@@ -1,417 +1,354 @@
-//###########################################################
+//##############################################################################
 //
-//  OŚWIETLENIE SPEKTAKLU - Paulina - Matematya Miłości 27-28.06.2026
+//   SCENY — SPEKTAKL: "ANTONI"
 //
-//###########################################################
+//   ⚠️  TO JEST SZKIELET DO WYPEŁNIENIA PRZEBIEGIEM ANTONIEGO.
+//
+//   W środku siedzi na razie PRZEBIEG PAULINY, żeby build działał
+//   i żeby jutro dało się zagrać próbę, nawet jeśli nowa rozpiska
+//   świateł nie będzie gotowa. Podmieniasz sceny po kolei.
+//
+//##############################################################################
+//
+//   JAK DODAĆ SCENĘ (bez znajomości C++)
+//   ---------------------------------------------------------------------------
+//   1. Napisz akcje dla każdego kroku w tablicy, np.:
+//
+//          static const Akcja antoni_01_k1[] = {
+//              AKCJA_ONOFF(10, 1),                  // L10 włącz
+//              AKCJA_ONOFF(11, 1),                  // L11 włącz
+//              AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),  // bar lewy ciepły
+//          };
+//
+//   2. Zbierz kroki w scenę:
+//
+//          static const Krok antoni_01[] = {
+//              { antoni_01_k1, ROZMIAR_TAB(antoni_01_k1), 0 },
+//          };
+//
+//   3. Dopisz scenę do tablicy SCENY[] na dole pliku (kolejność = ID).
+//
+//   RODZAJE AKCJI (dostępne zależnie od lampy — silnik sam sprawdza):
+//
+//     AKCJA_ONOFF( <nr lampy>, <0|1> )          L1-L4, L10-L13, L19-L22
+//     AKCJA_DIM( <nr lampy>, <0-100> )          L5-L8, L14-L17, L23-L26
+//     AKCJA_BAR( <BAR_x>, <jasnosc>, <R>, <G>, <B> )   0-255
+//     AKCJA_DMX( <nr magistrali>, <kanal>, <wartosc> ) L9, L18, L27
+//     KROK_CZEKAJ( <ms> )                        krok, który tylko czeka
+//
+//   SZTYWNE ZASADY (zachowanie z poprzednich spektakli):
+//     • scena DOKŁADA / ZDEJMUJE światła na tym, co już świeci,
+//     • scena NIE gasi wszystkiego — od tego jest osobna scena „CIEMNOŚĆ",
+//     • kroki wykonują się po kolei, po ostatnim scena trwa do zmiany.
+//
+//##############################################################################
 
 #ifndef SCENY_H
 #define SCENY_H
 
-#include "Lampy.h"
+#include "SilnikScen.h"
 
-// Deklaracje zmiennych globalnych z Main.cpp
-extern volatile int8_t currentScene;
-extern volatile int16_t sceneStep;
-extern unsigned long lastSceneTime;
+// ============================================================================
+//  MAKRA — czytelny zapis akcji
+// ============================================================================
 
+#define AKCJA_ONOFF(lampa, stan)                  { (lampa), EFEKT_ONOFF, (stan), 0, 0, 0, 0 }
+#define AKCJA_DIM(lampa, procent)                 { (lampa), EFEKT_DIM, (procent), 0, 0, 0, 0 }
+#define AKCJA_BAR(bar, j, r, g, b)                { (bar), EFEKT_BAR, (j), (r), (g), (b), 0 }
+#define AKCJA_DMX(magistrala, kanal, wartosc)     { (magistrala), EFEKT_DMX_KANAL, (kanal), (wartosc), 0, 0, 0 }
 
-// Zmienne do obsługi efektu ogniska
-unsigned long lastFireTime = 0;       // Pamięta czas ostatniego mignięcia
-int currentFireInterval = 100;        // Przechowuje wylosowany czas do następnego mignięcia (w ms)
+#define KROK_CZEKAJ(ms)                           { nullptr, 0, (ms) }
 
-// Deklaracje funkcji
-void stopAll(bool verbose);
+// ============================================================================
+//  SCENA 1.0 — UPADEK
+// ============================================================================
 
-struct KomendaSwietlna; 
-
-// Definicja struktury Scena
-struct Scena {
-    const char* nazwa;
-    const char* opis;
-    const KomendaSwietlna* komendy; 
-    uint8_t liczbaKomend;
-    bool sekwencyjna;
+static const Akcja s01_k1[] = {
+    AKCJA_ONOFF(10, 1),
+    AKCJA_ONOFF(11, 1),
+    AKCJA_ONOFF(21, 1),
+    AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),
 };
 
-//===========================================================
-// Doświetlenie fronów aktorów za pomocą nowych barów
-//===========================================================
-
-
-void bar_prawy(bool stan)
-{
-    if(stan==true)
-    {
-        Lampa(27, 71, 255);     //R
-        Lampa(27, 72, 255);     //G
-        Lampa(27, 73, 100);     //B
-
-        Lampa(27, 70, 200);
-    }
-
-    else if(stan==false)
-    {
-        Lampa(27, 70,0);
-    }
-}
-
-void bar_lewy(bool stan)
-{
-    if(stan==true)
-    {
-        Lampa(18, 41, 255);     //R
-        Lampa(18, 42, 255);     //G
-        Lampa(18, 43, 100);     //B
-        
-        Lampa(18, 40, 200);
-    }
-    
-    else if(stan==false)
-    {
-        Lampa(18, 40,0);
-    }
-}
-void bar_tyl(bool stan)
-{
-    if(stan==true)
-    {
-        Lampa(27, 11, 255);     //R
-        Lampa(27, 12, 255);     //G
-        Lampa(27, 13, 100);     //B
-
-        Lampa(27, 10, 200);
-    }
-    
-    else if(stan==false)
-    {
-        Lampa(27, 10, 0);
-    }
-}
-//=====================================================
-
-// Główna funkcja logiki scen
-void UruchomSceneLogika(uint8_t id) {
-    if (id == 0) {
-        //Dodanie presetów do koloru barów doświetlających
-        //Lampa lewa
-        Lampa(18, 41, 255);     //R
-        Lampa(18, 42, 255);     //G
-        Lampa(18, 43, 255);     //B
-        
-        Lampa(27, 11, 255);     //R
-        Lampa(27, 12, 255);     //G
-        Lampa(27, 13, 255);     //B
-
-        Lampa(27, 71, 255);     //R
-        Lampa(27, 72, 255);     //G
-        Lampa(27, 73, 255);     //B
-        
-        
-        stopAll(true);
-        return;
-    }
-
-    switch (id) {
-        
-// ================================ SCENA 1.0 (UPADEK)==============================
-        case 1:
-            if (sceneStep == 0) {
-                Lampa(10,1);
-                Lampa(11,1);
-                Lampa(21,1);
-                bar_lewy(true);
-                sceneStep++; lastSceneTime = millis();
-            }
-            break;
-
-// ================================ SCENA 1.1 (CIEMNOŚĆ) ==================================
-        case 2:
-            if (sceneStep == 0) {     
-                stopAll(true);
-                sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-// ================================ SCENA 2.0 (POTRZEBA PRZEMIANY) ===================================
-        case 3:
-            if (sceneStep == 0) { 
-                Lampa(10,1);
-                Lampa(11,1);
-                Lampa(21,1);
-                bar_lewy(true);
-                sceneStep++; lastSceneTime = millis();
-            }
-            break;
-
-// ================================ SCENA 2.1 (CIEMNOŚĆ) ==================================
-        case 4:
-             if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-// ================================ SCENA 3.0 (KAZANIE WURSTA) ==============================
-        case 5:
-            if (sceneStep == 0) { 
-                Lampa(22, 1);
-                bar_tyl(true);
-            }
-            break;
-
-// ================================ SCENA 3.1 (SALON) ==================================
-        case 6:
-            if (sceneStep == 0) {     
-                Lampa(10, 1); 
-                Lampa(11, 1);  
-                Lampa(21,1);
-                bar_lewy(true);
-                sceneStep++; 
-                lastSceneTime = millis(); 
-            }
-            else if (sceneStep == 1) { //Zwłoka czasowa 2 sekundy
-                 if (millis() - lastSceneTime >= 2000) {
-                     sceneStep++;
-                     lastSceneTime = millis();
-                 }
-             }
-            else if(sceneStep >=2){
-                    Lampa(22,0);
-                    bar_tyl(false);
-                sceneStep++; 
-                lastSceneTime = millis(); 
-                }
-            break;
-
-// ================================ SCENA 3.2 (ŚLUB)  ================================
-        case 7:
-            if (sceneStep == 0) { 
-                Lampa(1,1);
-                sceneStep++; 
-                lastSceneTime = millis(); 
-            }
-            break;
-// ================================ SCENA 3.3 (CIEMNOŚĆ) ==================================
-        case 8:
-                 if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-// ================================ SCENA 4.0 (GABINET) ==============================
-        case 9:
-            if (sceneStep == 0) {   
-                Lampa(12,1);  
-                Lampa(19,1);  
-                Lampa(20,1);
-                bar_prawy(true);
-                sceneStep++; 
-                lastSceneTime = millis();
-            } 
-
-            break;
-
-// ================================ SCENA 4.1 (ULICA) ==================================
-        case 10:
-                 if (sceneStep == 0) {     
-                    Lampa(1,1);
-                    Lampa(2,1);
-
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-
-                else if (sceneStep == 1) { //Zwłoka czasowa 2 sekundy
-                 if (millis() - lastSceneTime >= 2000) {
-                     sceneStep++;
-                     lastSceneTime = millis();
-                 }
-             }
-            else if(sceneStep >=2){
-                    Lampa(12,0);
-                    Lampa(19,0);
-                    Lampa(20,0);
-                    bar_prawy(false);
-                sceneStep++; 
-                lastSceneTime = millis(); 
-                }
-            break;
-
-        // ================================ SCENA 4.2 (CIEMNOŚĆ) ==================================
-        case 11:
-             if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-        // ================================ SCENA 5.0 (PRACA ŻYWEGO RÓŻAŃCA)============================
-        case 12:
-            if (sceneStep == 0) {   
-                Lampa(12,1);  
-                Lampa(19,1);  
-                Lampa(20,1);
-                bar_prawy(true);
-                sceneStep++; 
-                lastSceneTime = millis();
-            } 
-            break;
-
-        // ================================ SCENA 5.1 (CIEMNOŚĆ) ==================================
-        case 13:
-             if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-        // ================================ SCENA 6.0 (PAPIEŻ) ===========================
-        case 14:
-            if (sceneStep == 0) {   
-                Lampa(1,1);
-                Lampa(21,1);
-
-                sceneStep++;
-                lastSceneTime = millis();
-            } 
-            
-            break;
-
-        // ================================ SCENA 6.1 (GRÓB) ==========================
-        case 15:
-           if (sceneStep == 0) {   
-             Lampa(21,0);
-             Lampa(22,1);
-             bar_tyl(true);
-            sceneStep++;
-            lastSceneTime = millis();
-            } 
-            
-            break;
-
-        // ================================ SCENA 6.2 (WYJŚCIE PAPIEŻA) ==========================
-        case 16:
-           if (sceneStep == 0) {   
-             Lampa(1, 0);
-             
-            sceneStep++;
-            lastSceneTime = millis();
-            } 
-            
-            break;
-
-        // ================================ SCENA 6.3 (CIEMNOŚĆ) =================
-        case 17:
-            if (sceneStep == 0) 
-            { 
-                stopAll(true);
-                sceneStep++; lastSceneTime = millis(); 
-            }
-            break;
-
-        // ================================ SCENA 7.0 (OSZUSTWO) ================================
-        case 18:
-            if (sceneStep == 0) { 
-                Lampa(12, 1); 
-                Lampa(19, 1); 
-                Lampa(20, 1); 
-                bar_prawy(true);
- 
-                sceneStep++; lastSceneTime = millis(); 
-            }
-           
-            break;
-
-        // ================================ SCENA 7.1 (CIEMNOŚĆ) =================================
-        case 19:
-             if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-        // ================================ SCENA 8.0 (SALON) =================================
-        case 20:
-        
-            if (sceneStep == 0) {
-                Lampa(10, 1); // Lampa 2 ON
-                Lampa(11,1);
-                Lampa(21,1);
-                bar_lewy(true);
-                sceneStep++; 
-                lastSceneTime = millis();
-            } 
-            break;
-
-        // ================================ SCENA 8.1 (CIEMNOŚĆ) ==================================
-        case 21:
-             if (sceneStep == 0) {     
-                stopAll(true);
-                 sceneStep++; lastSceneTime = millis(); 
-                }
-            break;
-
-        // ================================ SCENA 9.0 (FINAŁ) =============================
-         case 22:
-        
-             if (sceneStep == 0) {
-                Lampa(10, 1); 
-                Lampa(11, 1); 
-                Lampa(12, 1); 
-                
-                Lampa(1, 1);
-                Lampa(2, 1);
-
-                Lampa(19, 1);
-                Lampa(20, 1);
-                Lampa(21, 1);
-
-                bar_prawy(true);
-                bar_lewy(true);
-
-                sceneStep++; lastSceneTime = millis(); 
-            }
-           
-            break;
-
-
-        } 
-    }
-
-        
-
-// =========================================================================
-// TABLICA DLA INTERFEJSU WWW
-// =========================================================================
-#ifdef DEFINIUJ_SCENY
-static const Scena sceny[] = {
-    {"WYGAŚ WSZYSTKO", "Wyłącza wszystkie światła", nullptr, 0, false},
-    
-    // Przesunięcie ID o 1 względem starej instrukcji "case x" w kodzie Arduino
-    {"SCENA 1.0", "UPADEK", nullptr, 0, false},                  // ID 1 (stary case 0)
-    {"SCENA 1.1", "CIEMNOŚĆ", nullptr, 0, false},                // ID 2 (stary case 1)
-    {"SCENA 2.0", "POTRZEBA PRZEMIANY", nullptr, 0, false},      // ID 3 (stary case 2)
-    {"SCENA 2.1", "CIEMNOŚĆ", nullptr, 0, false},                // ID 4 (stary case 3)
-    {"SCENA 3.0", "KAZANIE WURSTA", nullptr, 0, false},          // ID 5 (stary case 4)
-    {"SCENA 3.1", "SALON", nullptr, 0, false},                   // ID 6 (stary case 5)
-    {"SCENA 3.2", "ŚLUB CZYSTOŚCI", nullptr, 0, false},          // ID 7 (stary case 6)
-    {"SCENA 3.3", "CIEMNOŚĆ", nullptr, 0, false},                // ID 8 (stary case 7)
-    {"SCENA 4.0", "GABINET", nullptr, 0, false},                 // ID 9 (stary case 8)
-    {"SCENA 4.1", "ULICA", nullptr, 0, false},                   // ID 10 (stary case 9)
-    {"SCENA 4.2", "CIEMNOŚĆ", nullptr, 0, false},                // ID 11 (stary case 10)
-    {"SCENA 5.0", "PRACA ŻYWEGO RÓŻAŃCA", nullptr, 0, false},    // ID 12 (stary case 11)
-    {"SCENA 5.1", "CIEMNOŚĆ", nullptr, 0, false},                // ID 13 (stary case 12)
-    {"SCENA 6.0", "PAPIEŻ", nullptr, 0, false},                  // ID 14 (stary case 13)
-    {"SCENA 6.1", "GRÓB", nullptr, 0, false},                    // ID 15 (stary case 14)
-    {"SCENA 6.2", "WYJŚCIE PAPIEŻA", nullptr, 0, false},         // ID 16 (stary case 15)
-    {"SCENA 6.3", "CIEMNOŚĆ", nullptr, 0, false},                // ID 17 (stary case 16)
-    {"SCENA 7.0", "OSZUSTWO", nullptr, 0, false},                // ID 18 (stary case 17)
-    {"SCENA 7.1", "CIEMNOŚĆ", nullptr, 0, false},                // ID 19 (stary case 18)
-    {"SCENA 8.0", "SALON", nullptr, 0, false},                   // ID 20 (stary case 19)
-    {"SCENA 8.1", "CIEMNOŚĆ", nullptr, 0, false},                // ID 21 (stary case 20)
-    {"SCENA 9.0", "FINAŁ", nullptr, 0, false},                   // ID 22 (stary case 21)
-   
+static const Krok s01[] = {
+    { s01_k1, ROZMIAR_TAB(s01_k1), 0 },
 };
-static const uint8_t LICZBA_SCEN = sizeof(sceny) / sizeof(Scena);
-#endif
+
+// ============================================================================
+//  SCENA 1.1 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 2.0 — POTRZEBA PRZEMIANY
+// ============================================================================
+
+static const Akcja s03_k1[] = {
+    AKCJA_ONOFF(10, 1),
+    AKCJA_ONOFF(11, 1),
+    AKCJA_ONOFF(21, 1),
+    AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),
+};
+
+static const Krok s03[] = {
+    { s03_k1, ROZMIAR_TAB(s03_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 2.1 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 3.0 — KAZANIE WURSTA
+// ============================================================================
+
+static const Akcja s05_k1[] = {
+    AKCJA_ONOFF(22, 1),
+    AKCJA_BAR(BAR_TYLNY, 200, 255, 255, 100),
+};
+
+static const Krok s05[] = {
+    { s05_k1, ROZMIAR_TAB(s05_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 3.1 — SALON   (2 s po zapaleniu gasi kazanie)
+// ============================================================================
+
+static const Akcja s06_k1[] = {
+    AKCJA_ONOFF(10, 1),
+    AKCJA_ONOFF(11, 1),
+    AKCJA_ONOFF(21, 1),
+    AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),
+};
+
+static const Akcja s06_k2[] = {
+    AKCJA_ONOFF(22, 0),
+    AKCJA_BAR(BAR_TYLNY, 0, 0, 0, 0),
+};
+
+static const Krok s06[] = {
+    { s06_k1, ROZMIAR_TAB(s06_k1), 0 },
+    { s06_k2, ROZMIAR_TAB(s06_k2), 2000 },
+};
+
+// ============================================================================
+//  SCENA 3.2 — ŚLUB CZYSTOŚCI
+// ============================================================================
+
+static const Akcja s07_k1[] = {
+    AKCJA_ONOFF(1, 1),
+};
+
+static const Krok s07[] = {
+    { s07_k1, ROZMIAR_TAB(s07_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 3.3 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 4.0 — GABINET
+// ============================================================================
+
+static const Akcja s09_k1[] = {
+    AKCJA_ONOFF(12, 1),
+    AKCJA_ONOFF(19, 1),
+    AKCJA_ONOFF(20, 1),
+    AKCJA_BAR(BAR_PRAWY, 200, 255, 255, 100),
+};
+
+static const Krok s09[] = {
+    { s09_k1, ROZMIAR_TAB(s09_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 4.1 — ULICA   (2 s po zapaleniu gasi gabinet)
+// ============================================================================
+
+static const Akcja s10_k1[] = {
+    AKCJA_ONOFF(1, 1),
+    AKCJA_ONOFF(2, 1),
+};
+
+static const Akcja s10_k2[] = {
+    AKCJA_ONOFF(12, 0),
+    AKCJA_ONOFF(19, 0),
+    AKCJA_ONOFF(20, 0),
+    AKCJA_BAR(BAR_PRAWY, 0, 0, 0, 0),
+};
+
+static const Krok s10[] = {
+    { s10_k1, ROZMIAR_TAB(s10_k1), 0 },
+    { s10_k2, ROZMIAR_TAB(s10_k2), 2000 },
+};
+
+// ============================================================================
+//  SCENA 4.2 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 5.0 — PRACA ŻYWEGO RÓŻAŃCA
+// ============================================================================
+
+static const Akcja s12_k1[] = {
+    AKCJA_ONOFF(12, 1),
+    AKCJA_ONOFF(19, 1),
+    AKCJA_ONOFF(20, 1),
+    AKCJA_BAR(BAR_PRAWY, 200, 255, 255, 100),
+};
+
+static const Krok s12[] = {
+    { s12_k1, ROZMIAR_TAB(s12_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 5.1 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 6.0 — PAPIEŻ
+// ============================================================================
+
+static const Akcja s14_k1[] = {
+    AKCJA_ONOFF(1, 1),
+    AKCJA_ONOFF(21, 1),
+};
+
+static const Krok s14[] = {
+    { s14_k1, ROZMIAR_TAB(s14_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 6.1 — GRÓB
+// ============================================================================
+
+static const Akcja s15_k1[] = {
+    AKCJA_ONOFF(21, 0),
+    AKCJA_ONOFF(22, 1),
+    AKCJA_BAR(BAR_TYLNY, 200, 255, 255, 100),
+};
+
+static const Krok s15[] = {
+    { s15_k1, ROZMIAR_TAB(s15_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 6.2 — WYJŚCIE PAPIEŻA
+// ============================================================================
+
+static const Akcja s16_k1[] = {
+    AKCJA_ONOFF(1, 0),
+};
+
+static const Krok s16[] = {
+    { s16_k1, ROZMIAR_TAB(s16_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 6.3 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 7.0 — OSZUSTWO
+// ============================================================================
+
+static const Akcja s18_k1[] = {
+    AKCJA_ONOFF(12, 1),
+    AKCJA_ONOFF(19, 1),
+    AKCJA_ONOFF(20, 1),
+    AKCJA_BAR(BAR_PRAWY, 200, 255, 255, 100),
+};
+
+static const Krok s18[] = {
+    { s18_k1, ROZMIAR_TAB(s18_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 7.1 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 8.0 — SALON
+// ============================================================================
+
+static const Akcja s20_k1[] = {
+    AKCJA_ONOFF(10, 1),
+    AKCJA_ONOFF(11, 1),
+    AKCJA_ONOFF(21, 1),
+    AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),
+};
+
+static const Krok s20[] = {
+    { s20_k1, ROZMIAR_TAB(s20_k1), 0 },
+};
+
+// ============================================================================
+//  SCENA 8.1 — CIEMNOŚĆ
+// ============================================================================
+
+// ============================================================================
+//  SCENA 9.0 — FINAŁ
+// ============================================================================
+
+static const Akcja s22_k1[] = {
+    AKCJA_ONOFF(10, 1),
+    AKCJA_ONOFF(11, 1),
+    AKCJA_ONOFF(12, 1),
+    AKCJA_ONOFF(1, 1),
+    AKCJA_ONOFF(2, 1),
+    AKCJA_ONOFF(19, 1),
+    AKCJA_ONOFF(20, 1),
+    AKCJA_ONOFF(21, 1),
+    AKCJA_BAR(BAR_PRAWY, 200, 255, 255, 100),
+    AKCJA_BAR(BAR_LEWY, 200, 255, 255, 100),
+};
+
+static const Krok s22[] = {
+    { s22_k1, ROZMIAR_TAB(s22_k1), 0 },
+};
+
+//##############################################################################
+//  TABLICA SCEN — TO JEST MENU WIDOCZNE NA STRONIE
+//##############################################################################
+//
+//   Kolejność wpisów = numer sceny (ID) wysyłany z telefonu.
+//   ID 0 jest zarezerwowane na „WYGAŚ WSZYSTKO".
+//   Pole „opis" to podtytuł pod nazwą na przycisku.
+//   „gasi" ustaw na true dla scen typu CIEMNOŚĆ.
+//
+//##############################################################################
+
+static const DefinicjaSceny SCENY[] = {
+
+    // --- ID 0 (zarezerwowane) ---
+    { "WYGAŚ WSZYSTKO", "Wyłącza wszystkie światła", nullptr, 0, true },
+
+    // --- właściwe sceny ---
+    { "SCENA 1.0", "UPADEK",                s01, 1, false },   // ID 1
+    { "SCENA 1.1", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 2
+    { "SCENA 2.0", "POTRZEBA PRZEMIANY",    s03, 1, false },   // ID 3
+    { "SCENA 2.1", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 4
+    { "SCENA 3.0", "KAZANIE WURSTA",        s05, 1, false },   // ID 5
+    { "SCENA 3.1", "SALON",                 s06, 2, false },   // ID 6
+    { "SCENA 3.2", "ŚLUB CZYSTOŚCI",        s07, 1, false },   // ID 7
+    { "SCENA 3.3", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 8
+    { "SCENA 4.0", "GABINET",               s09, 1, false },   // ID 9
+    { "SCENA 4.1", "ULICA",                 s10, 2, false },   // ID 10
+    { "SCENA 4.2", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 11
+    { "SCENA 5.0", "PRACA ŻYWEGO RÓŻAŃCA",  s12, 1, false },   // ID 12
+    { "SCENA 5.1", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 13
+    { "SCENA 6.0", "PAPIEŻ",                s14, 1, false },   // ID 14
+    { "SCENA 6.1", "GRÓB",                  s15, 1, false },   // ID 15
+    { "SCENA 6.2", "WYJŚCIE PAPIEŻA",       s16, 1, false },   // ID 16
+    { "SCENA 6.3", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 17
+    { "SCENA 7.0", "OSZUSTWO",              s18, 1, false },   // ID 18
+    { "SCENA 7.1", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 19
+    { "SCENA 8.0", "SALON",                 s20, 1, false },   // ID 20
+    { "SCENA 8.1", "CIEMNOŚĆ",              nullptr, 0, true  },   // ID 21
+    { "SCENA 9.0", "FINAŁ",                 s22, 1, false },   // ID 22
+};
+
+static const uint8_t LICZBA_SCEN_ = ROZMIAR_TAB(SCENY);
 
 #endif
