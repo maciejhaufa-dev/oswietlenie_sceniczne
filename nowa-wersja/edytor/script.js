@@ -400,7 +400,7 @@ function updateInfoBar(id, step) {
     const max = SCENE_STEPS_MAP[id] || "?"; txt.textContent=`KROK: ${step} / ${max}`;
 }
 
-function renderScenes() {
+function renderScenesLegacy() {
     const con = document.getElementById('scenes-container');
     con.innerHTML='';
     scenes.forEach(s=>{
@@ -1141,6 +1141,14 @@ function generujEspNow() {
     });
 
     box.appendChild(linia(`— ${sc.kroki.length} krok(ów), ~${suma / 1000} s przejść —`, 'info'));
+}
+
+/* ========================================================== MOST DO STAREJ CZĘŚCI */
+// Stara funkcja renderScenes() zostala przemianowana na ...Legacy (w buildzie).
+// Ta wersja jest jedynym zrodlem prawdy dla listy scen: czyta ED.spektakl.
+function renderScenes() {
+    renderListaScen();
+    if (typeof updateActiveButtons === 'function') updateActiveButtons();
 }
 
 /* ========================================================== START */

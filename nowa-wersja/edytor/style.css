@@ -503,8 +503,12 @@ iframe { width: 100%; height: 100%; border: none; }
    PASEK TRYB GRAJ / EDYTUJ  (nad listą scen)
    ========================================================================== */
 #tryb-pasek {
-    display: flex; gap: 4px; padding: 6px 8px 8px; border-bottom: 1px solid #222;
+    display: flex; gap: 4px; padding: 6px 8px 8px;
+    border-bottom: 1px solid #222; flex: 0 0 auto;
 }
+/* pasek widoczny tylko w zakładce ŚWIATŁA */
+#col-lights:has(#spektakle-container.active) #tryb-pasek { display: none; }
+#scenes-wrapper { flex: 1; min-height: 0; overflow-y: auto; }
 .tryb-btn {
     flex: 1; background: #1a1a1a; color: #888; border: 1px solid #333;
     padding: 9px 6px; font-size: 0.8em; font-weight: 900; cursor: pointer;

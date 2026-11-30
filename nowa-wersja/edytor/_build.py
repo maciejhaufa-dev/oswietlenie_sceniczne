@@ -31,11 +31,12 @@ nowa_dolna = '''            <!-- ================= LEWA KOLUMNA: SWIATLA + SPEKT
                     </div>
                 </div>
 
-                <div id="scenes-container" class="tab-pane active" data-pane="graj">
-                    <div id="tryb-pasek">
-                        <button id="btn-graj" class="tryb-btn active" onclick="ustawTryb('graj')">▶ GRAJ</button>
-                        <button id="btn-edytuj" class="tryb-btn" onclick="ustawTryb('edytuj')">✎ EDYTUJ</button>
-                    </div>
+                <div id="tryb-pasek">
+                    <button id="btn-graj" class="tryb-btn active" onclick="ustawTryb('graj')">▶ GRAJ</button>
+                    <button id="btn-edytuj" class="tryb-btn" onclick="ustawTryb('edytuj')">✎ EDYTUJ</button>
+                </div>
+
+                <div id="scenes-wrapper" class="tab-pane active" data-pane="graj">
                     <div id="lista-scen"><!-- sceny biezacego spektaklu --></div>
                 </div>
 
@@ -177,6 +178,18 @@ io.open('style.css', 'w', encoding='utf-8', newline='\n').write(css)
 
 # ------------------------------------------------------------------ 4) JS
 js = io.open(BASE_JS, encoding='utf-8').read().replace('\r\n', '\n')
+
+# ORYGINALNY renderScenes() rysuje liste ze starej tablicy `scenes` i kasuje
+# zawartosc kontenera. Zmieniamy jego nazwe na ...Legacy — nie jest juz wolany.
+# Zamiast niego dziala renderScenes() z _ed.js, ktory czyta ED.spektakl.
+assert "function renderScenes() {" in js
+js = js.replace("function renderScenes() {", "function renderScenesLegacy() {", 1)
+
+# ORYGINALNY renderScenes czysci #scenes-container i kasuje pasek GRAJ/EDYTUJ.
+# Przekierowujemy go na #lista-scen i pozwalamy, by ED (edytor) rysowal liste.
+js = js.replace(
+    "function renderScenes() {\n    const con = document.getElementById('scenes-container');",
+    "function renderScenes() {\n    const con = document.getElementById('lista-scen');")
 js += '\n\n' + io.open('_ed.js', encoding='utf-8').read()
 io.open('script.js', 'w', encoding='utf-8', newline='\n').write(js)
 
