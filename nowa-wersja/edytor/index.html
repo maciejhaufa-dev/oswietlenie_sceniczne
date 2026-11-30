@@ -145,6 +145,25 @@
                 </div>
             </div>
 
+            <!-- KOLUMNA EDYTORA: otwiera sie w miejscu PDF (duza, wygodna) -->
+            <div class="column col-editor" id="col-editor" style="display:none;">
+                <div class="panel-header">
+                    <span id="ed-naglowek">EDYTOR SCENY</span>
+                    <button class="esp-btn" onclick="pokazEspNow()">▶ CO POJEDZIE PO ESP-NOW</button>
+                </div>
+                <div class="ed-main">
+                    <div id="editor-detale" class="ed-detale"></div>
+                    <div id="espnow-panel" class="esp-okno" style="display:none;">
+                        <div class="esp-head">
+                            <strong>KOLEJKA ESP-NOW</strong>
+                            <span class="esp-podpis">dokladnie to, co master wysle do plytek</span>
+                            <button class="esp-x" onclick="document.getElementById('espnow-panel').style.display='none'">×</button>
+                        </div>
+                        <div id="esp-list" class="esp-list"></div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 

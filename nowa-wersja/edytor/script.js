@@ -473,8 +473,18 @@ function przelaczZakladke(nazwa) {
         t.classList.toggle('active', t.dataset.tab === nazwa));
     document.querySelectorAll('.tab-pane').forEach(p =>
         p.classList.toggle('active', p.dataset.pane === nazwa));
+
+    // DUZA kolumna edytora zamiast PDF
+    const colPdf = document.getElementById('col-pdf');
+    const colEd  = document.getElementById('col-editor');
+    if (colPdf && colEd) {
+        const ed = (nazwa === 'edytor');
+        colPdf.style.display = ed ? 'none' : 'flex';
+        colEd.style.display  = ed ? 'flex' : 'none';
+    }
+
     if (nazwa === 'spektakle') renderSpektakle();
-    if (nazwa === 'edytor') renderEdytor();
+    if (nazwa === 'edytor') { renderEdytor(); renderEdytorDuzy(); }
 }
 
 /* ---------------- SPEKTAKLE ---------------- */
@@ -517,12 +527,12 @@ function renderSpektakle() {
 }
 
 /* ---------------- EDYTOR: lista scen ---------------- */
+function odswiez() { renderEdytor(); renderEdytorDuzy(); }
+
 function renderEdytor() {
     const box = document.getElementById('edytor-container');
     if (!box) return;
     box.innerHTML = '';
-
-    if (ED.idxSceny !== null) { renderEdytorSceny(box); return; }
 
     const head = document.createElement('div');
     head.className = 'ed-head';
@@ -547,7 +557,7 @@ function renderEdytor() {
         d.onclick = (e) => {
             if (e.target.classList.contains('ed-x')) return;
             ED.idxSceny = i;
-            renderEdytor();
+            renderEdytor(); renderEdytorDuzy(); generujEspNow();
         };
         d.querySelector('.ed-x').onclick = (e) => {
             e.stopPropagation();
@@ -569,6 +579,26 @@ function nowaScenaEd() {
     if (/ciemno/i.test(o)) { sc.gasi = true; sc.kroki = []; }
     ED.spektakl.sceny.push(sc);
     renderEdytor(); renderScenes();
+}
+
+/* ---------------- EDYTOR: DUZY WIDOK (prawa kolumna) ---------------- */
+function renderEdytorDuzy() {
+    const box = document.getElementById('editor-detale');
+    if (!box) return;
+    const nag = document.getElementById('ed-naglowek');
+    box.innerHTML = '';
+
+    if (ED.idxSceny === null) {
+        if (nag) nag.textContent = 'EDYTOR — WYBIERZ SCENE Z LISTY PO LEWEJ';
+        box.innerHTML = `<div class="ed-empty">
+            Kliknij scene w kolumnie „EDYTOR" po lewej stronie, zeby ja rozwinac tutaj.<br><br>
+            Spektakl: <b>${ED.spektakl.nazwa}</b> — ${ED.spektakl.sceny.length} scen
+        </div>`;
+        return;
+    }
+    const sc = ED.spektakl.sceny[ED.idxSceny];
+    if (nag) nag.textContent = `EDYTOR: ${sc.nazwa} ${sc.opis || ''}`;
+    renderEdytorSceny(box);
 }
 
 /* ---------------- EDYTOR: jedna scena ---------------- */
@@ -628,22 +658,27 @@ function renderEdytorSceny(box) {
     addKrok.textContent = '+ DODAJ KROK';
     addKrok.onclick = () => {
         ED.spektakl.sceny[ED.idxSceny].kroki.push(nowyKrok());
-        renderEdytor();
+        renderEdytor(); renderEdytorDuzy(); generujEspNow();
     };
     box.appendChild(addKrok);
 
-    const test = document.createElement('button');
-    test.className = 'ed-nowy';
-    test.style.background = '#e67e22';
-    test.textContent = '▶ TEST NA ŚWIATŁACH';
-    test.onclick = () => UruchomScene(ED.spektakl, ED.idxSceny);
-    box.appendChild(test);
+    const row = document.createElement('div');
+    row.className = 'ed-head';
+    row.style.marginTop = '8px';
+    row.innerHTML = `<button class="zapis" onclick="pokazEspNow()">▶ CO POJEDZIE PO ESP-NOW</button>
+                     <button style="background:#e67e22;border-color:#e67e22;" onclick="testSceny()">▶ TEST NA ŚWIATŁACH</button>`;
+    box.appendChild(row);
+}
+
+function testSceny() {
+    UruchomScene(ED.spektakl, ED.idxSceny);
+    pokazEspNow();
 }
 
 function usunKrok(ki) {
     if (!confirm('Usunąć krok ' + (ki + 1) + '?')) return;
     ED.spektakl.sceny[ED.idxSceny].kroki.splice(ki, 1);
-    renderEdytor();
+    renderEdytor(); renderEdytorDuzy(); generujEspNow();
 }
 
 function zapiszScene() {
@@ -853,5 +888,104 @@ function zapiszAkcje() {
     if (!akcja) return;
     krok.akcje.push(akcja);
     zamknijModal();
-    renderEdytor();
+    renderEdytor(); renderEdytorDuzy(); generujEspNow();
+}
+
+/* ==========================================================================
+   ESP-NOW — podglad tego, co poleci po radiu
+   Odwzorowuje executeCommand() z main.cpp:
+     type 0 = ON/OFF, type 1 = PWM (0..100), type 2 = DMX (kanal, wartosc)
+   ========================================================================== */
+
+function pokazEspNow() {
+    const panel = document.getElementById('espnow-panel');
+    const btn = document.querySelector('.esp-btn');
+    panel.style.display = 'flex';
+    if (btn) btn.classList.add('active');
+    generujEspNow();
+}
+
+function linia(txt, cls) {
+    const d = document.createElement('div');
+    d.className = 'esp-linia ' + (cls || '');
+    d.textContent = txt;
+    return d;
+}
+
+function generujEspNow() {
+    const box = document.getElementById('esp-list');
+    if (!box) return;
+    box.innerHTML = '';
+
+    if (ED.idxSceny === null) {
+        box.appendChild(linia('(wybierz scene)', 'info'));
+        return;
+    }
+    const sc = ED.spektakl.sceny[ED.idxSceny];
+    box.appendChild(linia(`SPEKTAKL: ${ED.spektakl.nazwa}`, 'naglowek'));
+    box.appendChild(linia(`SCENA:   ${sc.nazwa} ${sc.opis || ''}`, 'naglowek'));
+
+    if (sc.gasi) {
+        box.appendChild(linia('DATA_PACKET { target: 1, type: 0xFF }  → SLAVE LEWY', 'stop'));
+        box.appendChild(linia('DATA_PACKET { target: 2, type: 0xFF }  → SLAVE PRAWY', 'stop'));
+        box.appendChild(linia('MASTER: dmx.clear() + wszystkie GPIO LOW + PWM 0', 'stop'));
+        return;
+    }
+
+    if (!sc.kroki.length) {
+        box.appendChild(linia('(scena bez krokow — nic nie wysle)', 'info'));
+        return;
+    }
+
+    let suma = 0;
+    sc.kroki.forEach((k, ki) => {
+        if (ki > 0) {
+            suma += k.czasS * 1000;
+            box.appendChild(linia(`   ⏱  czekaj ${k.czasS} s`, 'czeka'));
+        }
+        box.appendChild(linia(`KROK ${ki + 1}`, 'krok'));
+
+        k.akcje.forEach(a => {
+            if (a.typ === 'onoff') {
+                const l = lampa(a.lampa);
+                const tgt = l.plytka === 'master' ? 0 : (l.plytka === 'lewy' ? 1 : 2);
+                box.appendChild(linia(
+                    `  { target:${tgt}, type:0, param1:${l.pin}, param2:${a.on} }   L${a.lampa} ${a.on ? 'ON' : 'OFF'}   [${l.plytkaNazwa}]`,
+                    a.on ? 'akcja-on' : 'akcja-off'));
+
+            } else if (a.typ === 'dim') {
+                const l = lampa(a.lampa);
+                const tgt = l.plytka === 'master' ? 0 : (l.plytka === 'lewy' ? 1 : 2);
+                const pct = v => Math.round(v / 2.55);   // 0..255 -> 0..100
+                box.appendChild(linia(
+                    `  RAMP ${a.start}→${a.koniec} w ${a.czasS}s   L${a.lampa}   [${l.plytkaNazwa}]`,
+                    'akcja-dim'));
+                box.appendChild(linia(
+                    `    start: { target:${tgt}, type:1, param1:${l.pin}, param2:${pct(a.start)} }`,
+                    'akcja-dim'));
+                box.appendChild(linia(
+                    `    koniec:{ target:${tgt}, type:1, param1:${l.pin}, param2:${pct(a.koniec)} }`,
+                    'akcja-dim'));
+
+            } else if (a.typ === 'dmx') {
+                const mag = lampa(a.lampa);
+                const tgt = mag.plytka === 'master' ? 0 : (mag.plytka === 'lewy' ? 1 : 2);
+                const t = typDmx(a.typLampy);
+                a.seq.kroki.forEach((kr, si) => {
+                    if (si > 0) box.appendChild(linia(`    ⏱  ${kr.czasS} s`, 'czeka'));
+                    box.appendChild(linia(
+                        `  SEK ${si + 1}  adres ${a.adres}  [${t.nazwa}]  [${mag.plytkaNazwa}]`, 'akcja-dmx'));
+                    t.kanaly.forEach((c, off) => {
+                        const v = kr.wartosci[c] ?? 0;
+                        box.appendChild(linia(
+                            `    { target:${tgt}, type:2, param1:${a.adres + off}, param2:${v} }   ch${a.adres + off} ${c}`,
+                            'akcja-dmx'));
+                    });
+                });
+            }
+        });
+    });
+
+    const ile = box.querySelectorAll('.esp-linia').length;
+    box.appendChild(linia(`— ${ile} linii, ~${suma / 1000} s trwania —`, 'info'));
 }
