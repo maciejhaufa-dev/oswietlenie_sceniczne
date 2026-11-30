@@ -132,36 +132,41 @@
 
             <div class="resizer" id="resizer-1"></div>
 
-            <!-- KOLUMNA 2: PDF (PRAWA) -->
-            <div class="column col-pdf" id="col-pdf">
+            <!-- KOLUMNA PRAWA: dwie zakladki — EDYCJA SWIATEL / SCENARIUSZ (PDF) -->
+            <div class="column col-right" id="col-right">
+
                 <div class="panel-header">
-                    SCENARIUSZ (PDF)
+                    <div class="tabs">
+                        <button class="tab active" data-rtab="edycja">EDYCJA ŚWIATEŁ</button>
+                        <button class="tab" data-rtab="pdf">SCENARIUSZ (PDF)</button>
+                    </div>
                     <label for="pdf-input" class="pdf-btn">📂 Otwórz PDF</label>
                     <input type="file" id="pdf-input" accept="application/pdf">
                 </div>
-                <div class="pdf-viewer">
-                    <div id="resizer-overlay" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; z-index:10;"></div>
-                    <iframe id="pdf-frame" src=""></iframe>
-                </div>
-            </div>
 
-            <!-- KOLUMNA EDYTORA: otwiera sie w miejscu PDF (duza, wygodna) -->
-            <div class="column col-editor" id="col-editor" style="display:none;">
-                <div class="panel-header">
-                    <span id="ed-naglowek">EDYTOR SCENY</span>
-                    <button class="esp-btn" onclick="pokazEspNow()">▶ CO POJEDZIE PO ESP-NOW</button>
-                </div>
-                <div class="ed-main">
-                    <div id="editor-detale" class="ed-detale"></div>
-                    <div id="espnow-panel" class="esp-okno" style="display:none;">
-                        <div class="esp-head">
-                            <strong>KOLEJKA ESP-NOW</strong>
-                            <span class="esp-podpis">dokladnie to, co master wysle do plytek</span>
-                            <button class="esp-x" onclick="document.getElementById('espnow-panel').style.display='none'">×</button>
+                <!-- ZAKLADKA: EDYCJA SWIATEL -->
+                <div class="r-pane" data-rpane="edycja">
+                    <div class="ed-main">
+                        <div id="editor-detale" class="ed-detale"></div>
+                        <div id="espnow-panel" class="esp-okno" style="display:none;">
+                            <div class="esp-head">
+                                <strong>KOLEJKA ESP-NOW</strong>
+                                <span class="esp-podpis">to, co master wyśle do płytek</span>
+                                <button class="esp-x"
+                                        onclick="document.getElementById('espnow-panel').style.display='none'">×</button>
+                            </div>
+                            <div id="esp-list" class="esp-list"></div>
                         </div>
-                        <div id="esp-list" class="esp-list"></div>
                     </div>
                 </div>
+
+                <!-- ZAKLADKA: PDF -->
+                <div class="pdf-viewer" data-rpane="pdf" style="display:none;">
+                    <div id="resizer-overlay"
+                         style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; z-index:10;"></div>
+                    <iframe id="pdf-frame" src=""></iframe>
+                </div>
+
             </div>
 
         </div>

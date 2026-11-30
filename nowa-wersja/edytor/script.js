@@ -41,8 +41,11 @@ document.addEventListener('DOMContentLoaded', function() {
     applyPlaybackModeUI();
 
     // EDYTOR: start
-    document.querySelectorAll('.panel-header .tab').forEach(t => {
+    document.querySelectorAll('.tab[data-tab]').forEach(t => {
         t.onclick = () => przelaczZakladke(t.dataset.tab);
+    });
+    document.querySelectorAll('.tab[data-rtab]').forEach(t => {
+        t.onclick = () => przelaczPrawa(t.dataset.rtab);
     });
     ED.spektakl = BIBLIOTEKA[0];
     renderSpektakle();
@@ -469,22 +472,30 @@ let ED = {
 /* ---------------- ZAKŁADKI ---------------- */
 
 function przelaczZakladke(nazwa) {
-    document.querySelectorAll('.panel-header .tab').forEach(t =>
+    // lewe zakladki (SWIATLA / SPEKTAKLE / EDYTOR)
+    document.querySelectorAll('.panel-header .tabs .tab[data-tab]').forEach(t =>
         t.classList.toggle('active', t.dataset.tab === nazwa));
     document.querySelectorAll('.tab-pane').forEach(p =>
         p.classList.toggle('active', p.dataset.pane === nazwa));
 
-    // DUZA kolumna edytora zamiast PDF
-    const colPdf = document.getElementById('col-pdf');
-    const colEd  = document.getElementById('col-editor');
-    if (colPdf && colEd) {
-        const ed = (nazwa === 'edytor');
-        colPdf.style.display = ed ? 'none' : 'flex';
-        colEd.style.display  = ed ? 'flex' : 'none';
-    }
-
     if (nazwa === 'spektakle') renderSpektakle();
-    if (nazwa === 'edytor') { renderEdytor(); renderEdytorDuzy(); }
+
+    if (nazwa === 'edytor') {
+        przelaczPrawa('edycja');      // edycja swiatel na wierzchu
+        renderEdytor(); renderEdytorDuzy();
+    } else {
+        przelaczPrawa('pdf');          // w grze widac scenariusz
+    }
+}
+
+/* zakladki PRAWEJ kolumny: EDYCJA SWIATEL / SCENARIUSZ (PDF) */
+function przelaczPrawa(ktora) {
+    document.querySelectorAll('.tab[data-rtab]').forEach(t =>
+        t.classList.toggle('active', t.dataset.rtab === ktora));
+    document.querySelectorAll('[data-rpane]').forEach(p => {
+        const widoczna = (p.dataset.rpane === ktora);
+        p.style.display = widoczna ? (p.classList.contains('pdf-viewer') ? 'block' : 'flex') : 'none';
+    });
 }
 
 /* ---------------- SPEKTAKLE ---------------- */
@@ -557,6 +568,7 @@ function renderEdytor() {
         d.onclick = (e) => {
             if (e.target.classList.contains('ed-x')) return;
             ED.idxSceny = i;
+            przelaczPrawa('edycja');   // parametry sceny na wierzchu
             renderEdytor(); renderEdytorDuzy(); generujEspNow();
         };
         d.querySelector('.ed-x').onclick = (e) => {
@@ -585,19 +597,19 @@ function nowaScenaEd() {
 function renderEdytorDuzy() {
     const box = document.getElementById('editor-detale');
     if (!box) return;
-    const nag = document.getElementById('ed-naglowek');
     box.innerHTML = '';
 
     if (ED.idxSceny === null) {
-        if (nag) nag.textContent = 'EDYTOR — WYBIERZ SCENE Z LISTY PO LEWEJ';
-        box.innerHTML = `<div class="ed-empty">
-            Kliknij scene w kolumnie „EDYTOR" po lewej stronie, zeby ja rozwinac tutaj.<br><br>
-            Spektakl: <b>${ED.spektakl.nazwa}</b> — ${ED.spektakl.sceny.length} scen
+        box.innerHTML = `<div class="ed-empty" style="padding:30px 20px; line-height:1.8;">
+            <div style="font-size:1.6em; color:#3498db; font-weight:900; margin-bottom:10px;">EDYCJA ŚWIATEŁ</div>
+            Spektakl: <b style="color:#2ecc71">${ED.spektakl.nazwa}</b><br>
+            Scen: <b>${ED.spektakl.sceny.length}</b><br><br>
+            <span style="color:#f39c12">← Kliknij scenę na liście po lewej</span>,<br>
+            żeby zobaczyć i edytować jej parametry.
         </div>`;
         return;
     }
     const sc = ED.spektakl.sceny[ED.idxSceny];
-    if (nag) nag.textContent = `EDYTOR: ${sc.nazwa} ${sc.opis || ''}`;
     renderEdytorSceny(box);
 }
 

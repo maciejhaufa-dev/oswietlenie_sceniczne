@@ -454,3 +454,31 @@ iframe { width: 100%; height: 100%; border: none; }
 /* krok bez pola czasu w nagłówku */
 .ed-krok-head { justify-content: space-between; }
 .ed-krok-head .ed-krok-nr { flex: 1; }
+
+
+/* ==========================================================================
+   PRAWA KOLUMNA: dwie zakładki (edytor + PDF) w jednym miejscu
+   ========================================================================== */
+.col-right {
+    flex: 1; display: flex; flex-direction: column;
+    background: #0a0a0a; border-right: none; overflow: hidden;
+}
+.col-right .r-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.col-right .pdf-viewer { flex: 1; min-height: 0; }
+.col-right .pdf-viewer iframe { width: 100%; height: 100%; border: none; }
+
+/* nagłówek prawej kolumny: zakładki po lewej, PDF-btn po prawej */
+.col-right .panel-header { display: flex; align-items: center; gap: 10px; }
+.col-right .panel-header .tabs { flex: 1; }
+
+/* ed-main wypełnia zakładkę edycji */
+.col-right .ed-main { flex: 1; min-height: 0; }
+
+/* stara szerokość kolumny PDF nie obowiązuje */
+.col-pdf { display: none !important; }
+.col-editor { display: none !important; }
+
+
+/* aktywna zakładka prawej kolumny — wyraźniejsza */
+.col-right .tabs .tab.active { background: #3498db; color: #fff; border-color: #3498db; }
+.col-right .tabs .tab[data-rtab="edycja"].active { background: #16a085; border-color: #16a085; }
