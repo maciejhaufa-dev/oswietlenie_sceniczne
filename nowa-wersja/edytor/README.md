@@ -24,3 +24,13 @@ node _render_check.js  # 25/25
 ```
 
 Układ zatwierdzony przez użytkownika: `docs/07-uklad-zatwierdzony.md`.
+
+## Efekt FALA (woda)
+
+Akcja „FALA" w modalu dodawania akcji. Dwie magistrale DMX, moc faluje
+100 ↔ 200 (spotkanie w 150), rozbieg 0 → 100, potem zamach 100 → 200,
+potem fala w kółko. Szczegóły: `docs/08-fala-jezioro.md`.
+
+Firmware do wklejenia w starą wersję: `nowa-wersja/firmware/FalaJezioro.h`
+
+Test: `node _test_fala.js`

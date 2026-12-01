@@ -121,6 +121,80 @@ modale = '''    <!-- ================= MODAL: DODAJ AKCJE ================= -->
                 </div>
             </div>
 
+            <!-- ================= FALA (efekt ciągły) ================= -->
+            <div id="form-fala" style="display:none;">
+                <div class="fala-head">
+                    <span class="ed-tag fala">FALA</span>
+                    <b>efekt ciągły — trwa do wygaszenia / zmiany sceny</b>
+                </div>
+
+                <div class="fala-grid">
+                    <div class="fala-col">
+                        <div class="fala-tytul">MAGISTRALA A</div>
+                        <div class="modal-row"><label>Bus</label>
+                            <select id="fala-bus-a" onchange="aktualizujFale()">
+                                <option value="9">DMX master</option>
+                                <option value="18" selected>DMX lewy</option>
+                                <option value="27">DMX prawy</option>
+                            </select></div>
+                        <div class="modal-row"><label>Adres</label>
+                            <input id="fala-addr-a" type="number" min="1" max="507" value="30" oninput="aktualizujFale()">
+                            <small id="fala-info-a" class="fala-info"></small></div>
+                    </div>
+                    <div class="fala-col">
+                        <div class="fala-tytul">MAGISTRALA B</div>
+                        <div class="modal-row"><label>Bus</label>
+                            <select id="fala-bus-b" onchange="aktualizujFale()">
+                                <option value="9">DMX master</option>
+                                <option value="18">DMX lewy</option>
+                                <option value="27" selected>DMX prawy</option>
+                            </select></div>
+                        <div class="modal-row"><label>Adres</label>
+                            <input id="fala-addr-b" type="number" min="1" max="507" value="60" oninput="aktualizujFale()">
+                            <small id="fala-info-b" class="fala-info"></small></div>
+                    </div>
+                </div>
+
+                <div class="fala-tytul">KOLOR — jeziorny błękit</div>
+                <div class="fala-grid fala-kolory">
+                    <div class="modal-row"><label>R</label>
+                        <input id="fala-r" type="number" min="0" max="255" value="0" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>G</label>
+                        <input id="fala-g" type="number" min="0" max="255" value="120" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>B</label>
+                        <input id="fala-b" type="number" min="0" max="255" value="190" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Biały</label>
+                        <input id="fala-w" type="number" min="0" max="255" value="0" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Podgląd</label>
+                        <div id="fala-swatch" class="fala-swatch"></div></div>
+                </div>
+
+                <div class="fala-tytul">MOC (0–255) I TEMPO</div>
+                <div class="ed-row3">
+                    <div class="modal-row"><label>Moc min</label>
+                        <input id="fala-min" type="number" min="0" max="255" value="100" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Moc max</label>
+                        <input id="fala-max" type="number" min="0" max="255" value="200" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Cykl (s)</label>
+                        <input id="fala-okres" type="number" min="1" max="120" step="0.5" value="8" oninput="aktualizujFale()"></div>
+                </div>
+                <div class="ed-row3">
+                    <div class="modal-row"><label>Rozbieg (s)</label>
+                        <input id="fala-rozbieg" type="number" min="0" max="60" step="0.5" value="4" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Zamach (s)</label>
+                        <input id="fala-zamach" type="number" min="0" max="60" step="0.5" value="2" oninput="aktualizujFale()"></div>
+                    <div class="modal-row"><label>Iskrzenie (strobe %)</label>
+                        <input id="fala-iskrzenie" type="number" min="0" max="100" value="0" oninput="aktualizujFale()"></div>
+                </div>
+
+                <div id="fala-ostrzezenie" class="fala-ostrzezenie" style="display:none;">
+                    ⚠ Stroboskop. Ryzyko dla osób z fotowrażliwością — używaj świadomie.
+                </div>
+
+                <div id="fala-wykres" class="fala-wykres"></div>
+                <div id="fala-opis" class="fala-opis"></div>
+            </div>
+
             <div id="form-dmx" style="display:none;">
                 <div class="modal-row">
                     <label>Magistrala</label>

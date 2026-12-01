@@ -60,6 +60,41 @@ const TYPY_DMX = [
 ];
 const typDmx = id => TYPY_DMX.find(t => t.id === id);
 
+// ============================================================================
+//  EFEKT CIĄGŁY „FALA" — woda / oddech / pulsowanie na dwóch magistralach
+// ============================================================================
+//  Akcja: { typ:'fala', busA, adresA, busB, adresB, typLampy,
+//           r,g,b,w, mocMin, mocMax, rozbiegS, zamachS, okresS, iskrzenie }
+//
+//  Sekwencja mocy (dokładnie jak opisał operator):
+//    1. rozbieg : oba 0 → mocMin   (żeby nie wskoczyć z zaskoczenia)
+//    2. zamach  : A stoi mocMin, B jedzie → mocMax
+//    3. fala    : A = środek - amp·cos(ωt), B = środek + amp·cos(ωt)
+//                 przy starcie daje dokładnie mocMin/mocMax → bez skoku
+//                 mijają się w połowie (przy 100–200 → w 150)
+//
+//  Fala trwa, dopóki nie zostanie wygaszona / nie zostanie zagrana inna scena.
+// ============================================================================
+
+const FALA_DOMYSLNA = {
+  busA: 18, adresA: 30,        // L18 → kanały 30-35 (DMX średni 6ch)
+  busB: 27, adresB: 60,        // L27 → kanały 60-65
+  typLampy: 'sredni',
+  r: 0, g: 120, b: 190, w: 0,  // jeziorny turkus
+  mocMin: 100, mocMax: 200,
+  rozbiegS: 4, zamachS: 2, okresS: 8,
+  iskrzenie: 0                 // 0 = strobe wyłączony
+};
+
+// Ile procent iskrzenia odpowiada jakiej wartości strobe 0-255.
+// 0–10 to „wyłączony", więc nigdy nie wysyłamy 1–10.
+function falaStrobe(pct) {
+  if (!pct || pct <= 0) return 0;
+  if (pct > 100) pct = 100;
+  return Math.round(11 + (pct - 1) * (255 - 11) / 99);
+}
+
+
 // etykiety pól w formularzu
 const POLE_LABEL = {
   jasnosc: 'Jasność', moc: 'Moc', R: 'R', G: 'G', B: 'B', W: 'Biały', amber: 'Amber'

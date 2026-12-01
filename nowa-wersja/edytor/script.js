@@ -820,6 +820,18 @@ function RenderAkcjaHTML(a, ki, ai) {
     } else if (a.typ === 'dim') {
         txt = `<span class="ed-tag dim">DIM</span> L${a.lampa}
                <b>${a.start} → ${a.koniec}</b> w ${a.czasS} s`;
+    } else if (a.typ === 'fala') {
+        const st = a.iskrzenie > 0 ? ` · strobe ${falaStrobe(a.iskrzenie)}` : '';
+        txt = `<span class="ed-tag fala">FALA</span> L${a.busA}/${a.adresA} ↔ L${a.busB}/${a.adresB}
+               <b>${a.mocMin} ↔ ${a.mocMax}</b>
+               <br><small>kolor rgb(${a.r},${a.g},${a.b}) · cykl ${a.okresS} s${st}</small>
+               <br><small style="color:#1abc9c;">efekt ciągły — trwa do zmiany sceny</small>`;
+    } else if (a.typ === 'fala') {
+        const st = a.iskrzenie > 0 ? ` · strobe ${falaStrobe(a.iskrzenie)}` : '';
+        txt = `<span class="ed-tag fala">FALA</span> L${a.busA}/${a.adresA} ↔ L${a.busB}/${a.adresB}
+               <b>${a.mocMin} ↔ ${a.mocMax}</b>
+               <br><small>kolor rgb(${a.r},${a.g},${a.b}) · cykl ${a.okresS} s${st}</small>
+               <br><small style="color:#1abc9c;">efekt ciągły — trwa do zmiany sceny</small>`;
     } else if (a.typ === 'dmx') {
         const t = typDmx(a.typLampy);
         const k0 = a.seq.kroki[0] ? a.seq.kroki[0].wartosci : {};
@@ -845,7 +857,8 @@ function otworzModal(krokIdx) {
 
     const sel = $id('sel-lamp');
     sel.innerHTML = `<option value="0">WYGAŚ WSZYSTKO</option>`
-        + LAMPY.map(l => `<option value="${l.nr}">${l.label}</option>`).join('');
+        + LAMPY.map(l => `<option value="${l.nr}">${l.label}</option>`).join('')
+        + `<option value="fala">FALA — efekt ciągły (dwie magistrale DMX)</option>`;
     sel.value = '10';
 
     $id('akcja-overlay').style.display = 'flex';
@@ -856,11 +869,17 @@ function zamknijModal() { $id('akcja-overlay').style.display = 'none'; }
 
 function onLampaChange() {
     const nr = +$id('sel-lamp').value;
-    ['form-onoff', 'form-dim', 'form-dmx', 'gas-info'].forEach(id => {
+    ['form-onoff', 'form-dim', 'form-dmx', 'form-fala', 'gas-info'].forEach(id => {
         const e = $id(id); if (e) e.style.display = 'none';
     });
 
     if (nr === 0) { $id('gas-info').style.display = 'flex'; return; }
+
+    if ($id('sel-lamp').value === 'fala') {
+        $id('form-fala').style.display = 'block';
+        wczytajFaleDoFormularza();
+        return;
+    }
 
     const l = lampa(nr);
     if (!l) return;
@@ -983,9 +1002,149 @@ function rysujSekwencje() {
     box.appendChild(add);
 }
 
+/* ========================================================== FALA (efekt ciągły) */
+// Model: { typ:'fala', busA, adresA, busB, adresB, typLampy,
+//          r,g,b,w, mocMin, mocMax, rozbiegS, zamachS, okresS, iskrzenie }
+// Fala NIE jest sekwencją kroków — trwa do zmiany sceny / WYGAŚ.
+
+function wczytajFaleDoFormularza() {
+    const f = FALA_DOMYSLNA;
+    $id('fala-bus-a').value = f.busA;
+    $id('fala-addr-a').value = f.adresA;
+    $id('fala-bus-b').value = f.busB;
+    $id('fala-addr-b').value = f.adresB;
+    $id('fala-r').value = f.r;
+    $id('fala-g').value = f.g;
+    $id('fala-b').value = f.b;
+    $id('fala-w').value = f.w;
+    $id('fala-min').value = f.mocMin;
+    $id('fala-max').value = f.mocMax;
+    $id('fala-okres').value = f.okresS;
+    $id('fala-rozbieg').value = f.rozbiegS;
+    $id('fala-zamach').value = f.zamachS;
+    $id('fala-iskrzenie').value = f.iskrzenie;
+    aktualizujFale();
+}
+
+function zbierzFale() {
+    return {
+        typ: 'fala',
+        busA: +$id('fala-bus-a').value,
+        adresA: +$id('fala-addr-a').value,
+        busB: +$id('fala-bus-b').value,
+        adresB: +$id('fala-addr-b').value,
+        typLampy: 'sredni',
+        r: +$id('fala-r').value,
+        g: +$id('fala-g').value,
+        b: +$id('fala-b').value,
+        w: +$id('fala-w').value,
+        mocMin: +$id('fala-min').value,
+        mocMax: +$id('fala-max').value,
+        rozbiegS: +$id('fala-rozbieg').value,
+        zamachS: +$id('fala-zamach').value,
+        okresS: +$id('fala-okres').value,
+        iskrzenie: +$id('fala-iskrzenie').value
+    };
+}
+
+// Kanały „DMX średni": +0 R, +1 G, +2 B, +3 W, +4 moc, +5 strobe
+function falaKanaly(adres) {
+    return { R: adres, G: adres + 1, B: adres + 2, W: adres + 3, moc: adres + 4, strobe: adres + 5 };
+}
+
+function aktualizujFale() {
+    const f = zbierzFale();
+
+    // podgląd koloru
+    const sw = $id('fala-swatch');
+    if (sw) {
+        sw.style.background = `rgb(${f.r},${f.g},${f.b})`;
+        sw.style.opacity = 0.35 + 0.65 * (f.mocMax / 255);
+    }
+
+    // zajętość kanałów — ostrzeżenie, nie blokada
+    [['A', f.busA, f.adresA], ['B', f.busB, f.adresB]].forEach(([lit, bus, adr]) => {
+        const info = $id('fala-info-' + lit.toLowerCase());
+        if (!info) return;
+        const zajete = zbierzZajete(bus);
+        const kol = [adr, adr + 1, adr + 2, adr + 3, adr + 4, adr + 5].filter(a => zajete.includes(a));
+        info.innerHTML = kol.length
+            ? `<span class="err">⚠ kolizja: ${kol.join(', ')}</span>`
+            : `<span class="ok">✓ kanały ${adr}–${adr + 5}</span>`;
+    });
+
+    // ostrzeżenie o strobe
+    const ostr = $id('fala-ostrzezenie');
+    if (ostr) ostr.style.display = f.iskrzenie > 0 ? 'block' : 'none';
+
+    // opis słowny
+    const opis = $id('fala-opis');
+    if (opis) {
+        const st = f.iskrzenie > 0 ? ` · strobe ${falaStrobe(f.iskrzenie)}/255` : ' · strobe OFF';
+        opis.innerHTML =
+            `<b>${f.mocMin}</b> ↔ <b>${f.mocMax}</b> (spotkanie w ${Math.round((f.mocMin + f.mocMax) / 2)})`
+            + ` · rozbieg ${f.rozbiegS} s · zamach ${f.zamachS} s · cykl ${f.okresS} s` + st;
+    }
+
+    rysujWykresFali(f);
+}
+
+// Wykres: pokazuje pierwsze 2 cykle, żeby operator widział, co kupuje.
+function rysujWykresFali(f) {
+    const box = $id('fala-wykres');
+    if (!box) return;
+
+    const W = 100, H = 34;
+    const tMax = (f.rozbiegS + f.zamachS + 2 * f.okresS) || 1;
+
+    const poziom = t => {
+        const roz = f.rozbiegS * 1000, zam = f.zamachS * 1000;
+        const e = t * 1000;
+        if (roz > 0 && e < roz) {
+            const k = e / roz, s = k * k * (3 - 2 * k);
+            const v = f.mocMin * s;
+            return [v, v];
+        }
+        const t2 = roz > 0 ? e - roz : e;
+        if (zam > 0 && t2 < zam) {
+            const k = t2 / zam, s = k * k * (3 - 2 * k);
+            return [f.mocMin, f.mocMin + (f.mocMax - f.mocMin) * s];
+        }
+        const t3 = (t2 - zam) / 1000;
+        const srodek = (f.mocMin + f.mocMax) / 2, amp = (f.mocMax - f.mocMin) / 2;
+        const okres = Math.max(1, f.okresS);
+        const c = Math.cos(2 * Math.PI * t3 / okres);
+        return [srodek - amp * c, srodek + amp * c];
+    };
+
+    const punkty = ktory => {
+        const pts = [];
+        for (let i = 0; i <= 120; i++) {
+            const t = i * tMax / 120;
+            const v = poziom(t)[ktory];
+            pts.push(`${(i * W / 120).toFixed(1)},${(H - (v / 255) * H).toFixed(1)}`);
+        }
+        return pts.join(' ');
+    };
+
+    box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="fala-svg">
+            <line x1="0" y1="${H - (f.mocMin / 255) * H}" x2="${W}" y2="${H - (f.mocMin / 255) * H}" class="fala-linia-min"/>
+            <line x1="0" y1="${H - (f.mocMax / 255) * H}" x2="${W}" y2="${H - (f.mocMax / 255) * H}" class="fala-linia-max"/>
+            <polyline points="${punkty(0)}" class="fala-svg-a"/>
+            <polyline points="${punkty(1)}" class="fala-svg-b"/>
+        </svg>
+        <div class="fala-legenda"><span class="a">■ magistrala A</span><span class="b">■ magistrala B</span></div>`;
+}
+
 function zapiszAkcje() {
     const nr = +$id('sel-lamp').value;
     const krok = ED.spektakl.sceny[ED.idxSceny].kroki[ED.krokIdx];
+
+    if ($id('sel-lamp').value === 'fala') {
+        krok.akcje.push(zbierzFale());
+        zamknijModal(); renderEdytorSceny(); return;
+    }
 
     if (nr === 0) {
         krok.akcje.push(akcjaGas());
@@ -1128,6 +1287,21 @@ function generujEspNow() {
                     `    start:  { target:${plytkaId(l)}, type:1, param1:${l.pin}, param2:${pct(a.start)} }`, 'akcja-dim'));
                 box.appendChild(linia(
                     `    koniec: { target:${plytkaId(l)}, type:1, param1:${l.pin}, param2:${pct(a.koniec)} }`, 'akcja-dim'));
+            } else if (a.typ === 'fala') {
+                const ka = falaKanaly(a.adresA), kb = falaKanaly(a.adresB);
+                const st = falaStrobe(a.iskrzenie);
+                box.appendChild(linia(
+                    `  FALA CIĄGŁA  L${a.busA}/${a.adresA} ↔ L${a.busB}/${a.adresB}  [DMX średni 6ch]`, 'akcja-fala'));
+                box.appendChild(linia(
+                    `    kolor  { ${ka.R}=${a.r} } { ${ka.G}=${a.g} } { ${ka.B}=${a.b} } { ${ka.W}=${a.w} }`, 'akcja-fala'));
+                box.appendChild(linia(
+                    `    strobe { param1:${ka.strobe}, param2:${st} } / { param1:${kb.strobe}, param2:${st} }${st === 0 ? '   (wyłączony)' : ''}`, 'akcja-fala'));
+                box.appendChild(linia(
+                    `    moc    { target:1, type:2, param1:${ka.moc} } ↔ { target:2, type:2, param1:${kb.moc} }   ${a.mocMin}↔${a.mocMax}`, 'akcja-fala'));
+                box.appendChild(linia(
+                    `    sekwencja: 0→${a.mocMin} rozbieg ${a.rozbiegS}s · ${a.mocMin}→${a.mocMax} zamach ${a.zamachS}s · cykl ${a.okresS}s`, 'czeka'));
+                box.appendChild(linia(
+                    `    ♾  trwa do zmiany sceny / WYGAŚ  (~30 Hz)`, 'info'));
             } else if (a.typ === 'dmx') {
                 const mag = lampa(a.lampa);
                 const t = typDmx(a.typLampy);
